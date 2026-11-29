@@ -2,7 +2,7 @@
    ANIMATION CONFIGURATION (Edit values here to tweak speed & intensity)
    ========================================================================== */
 const ANIMATION_CONFIG = {
-  // Preloader duration in milliseconds (set to 0 to disable)
+  // Vault preloader duration in milliseconds (set to 0 to disable)
   preloaderMinMs: 700,
 
   // Typing / rotating role animation
@@ -15,10 +15,10 @@ const ANIMATION_CONFIG = {
   cursorLerp: 0.18,
 
   // Magnetic button pull strength (px offset multiplier)
-  magneticStrength: 0.28,
+  magneticStrength: 0.24,
 
-  // Project card 3D tilt max angle in degrees
-  tiltMaxDeg: 8,
+  // 3D card tilt max angle in degrees (Metal Hero Card & Project Cards)
+  tiltMaxDeg: 7.5,
 
   // Scroll reveal stagger delay between sibling cards (ms)
   staggerStepMs: 85,
@@ -27,9 +27,9 @@ const ANIMATION_CONFIG = {
   counterDurationMs: 1300,
 
   // Hero background particles (desktop only)
-  particleCount: 38,
+  particleCount: 34,
   particleMaxDistance: 130,
-  particleSpeed: 0.35,
+  particleSpeed: 0.32,
 };
 
 // Feature flags derived from user device & accessibility preferences
@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
   initPreloader();
   initRoleRotator();
+  initWordIllumination();
   initScrollEffects();
   initScrollReveal();
   initCounters();
@@ -57,13 +58,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!PREFERS_REDUCED_MOTION && IS_FINE_POINTER && window.innerWidth > 720) {
     initCustomCursor();
     initMagneticButtons();
-    initProjectTilt();
+    initCardTilt();
     initHeroParticles();
   }
 });
 
 /* ==========================================================================
-   1. PRELOADER & HERO ENTRY
+   1. VAULT PRELOADER & HERO ENTRY
    ========================================================================== */
 function initPreloader() {
   const preloader = document.getElementById("preloader");
@@ -75,7 +76,6 @@ function initPreloader() {
     return;
   }
 
-  // Wait briefly for initial paint + progress bar, then smoothly transition to hero
   setTimeout(() => {
     preloader.classList.add("is-done");
     requestAnimationFrame(revealHero);
@@ -121,12 +121,50 @@ function initRoleRotator() {
     }
   };
 
-  // Start cycling after the initial hero entry reveal finishes
   setTimeout(tick, ANIMATION_CONFIG.preloaderMinMs + ANIMATION_CONFIG.rolePauseMs);
 }
 
 /* ==========================================================================
-   3. CUSTOM CURSOR (Dot + Trailing Ring)
+   3. CRED-STYLE WORD-BY-WORD SCROLL ILLUMINATION
+   ========================================================================== */
+let wordSpans = [];
+
+function initWordIllumination() {
+  const container = document.getElementById("word-illuminate");
+  if (!container || PREFERS_REDUCED_MOTION) return;
+
+  const words = container.textContent.trim().split(/\s+/);
+  container.textContent = "";
+
+  words.forEach((word, index) => {
+    const span = document.createElement("span");
+    span.className = "word";
+    span.textContent = word;
+    container.appendChild(span);
+    if (index < words.length - 1) {
+      container.appendChild(document.createTextNode(" "));
+    }
+    wordSpans.push(span);
+  });
+}
+
+function updateWordIllumination() {
+  const container = document.getElementById("word-illuminate");
+  if (!container || !wordSpans.length || PREFERS_REDUCED_MOTION) return;
+
+  const rect = container.getBoundingClientRect();
+  const startY = window.innerHeight * 0.88;
+  const endY = window.innerHeight * 0.25;
+  const progress = Math.min(1, Math.max(0, (startY - rect.top) / (startY - endY)));
+  const litCount = Math.round(progress * wordSpans.length);
+
+  wordSpans.forEach((span, idx) => {
+    span.classList.toggle("is-lit", idx < litCount);
+  });
+}
+
+/* ==========================================================================
+   4. CUSTOM CURSOR (Dot + Trailing Ring)
    ========================================================================== */
 function initCustomCursor() {
   const dot = document.getElementById("cursor-dot");
@@ -177,7 +215,7 @@ function initCustomCursor() {
 }
 
 /* ==========================================================================
-   4. MAGNETIC BUTTONS
+   5. MAGNETIC BUTTONS
    ========================================================================== */
 function initMagneticButtons() {
   const buttons = document.querySelectorAll("[data-magnetic]");
@@ -198,9 +236,9 @@ function initMagneticButtons() {
 }
 
 /* ==========================================================================
-   5. PROJECT CARDS: 3D TILT + GLARE
+   6. 3D CARD TILT + GLARE (Metal Profile Card & Project Cards)
    ========================================================================== */
-function initProjectTilt() {
+function initCardTilt() {
   const cards = document.querySelectorAll("[data-tilt]");
   if (!cards.length) return;
 
@@ -230,7 +268,7 @@ function initProjectTilt() {
 }
 
 /* ==========================================================================
-   6. HERO PARTICLE CANVAS (Lightweight & pauses when off-screen)
+   7. HERO PARTICLE CANVAS (Synced to CRED Obsidian / Light Theme)
    ========================================================================== */
 function initHeroParticles() {
   const canvas = document.getElementById("hero-canvas");
@@ -259,13 +297,13 @@ function initHeroParticles() {
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * ANIMATION_CONFIG.particleSpeed * 2,
       vy: (Math.random() - 0.5) * ANIMATION_CONFIG.particleSpeed * 2,
-      r: Math.random() * 1.8 + 1,
+      r: Math.random() * 1.6 + 0.9,
     }));
   };
 
   const getAccentRgb = () => {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    return isDark ? "96, 165, 250" : "37, 99, 235";
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    return isLight ? "91, 70, 246" : "243, 210, 138";
   };
 
   const draw = () => {
@@ -288,7 +326,7 @@ function initHeroParticles() {
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb}, 0.45)`;
+      ctx.fillStyle = `rgba(${rgb}, 0.42)`;
       ctx.fill();
 
       for (let j = i + 1; j < particles.length; j += 1) {
@@ -298,7 +336,7 @@ function initHeroParticles() {
         const dist = Math.hypot(dx, dy);
 
         if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.18;
+          const alpha = (1 - dist / maxDist) * 0.16;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);
@@ -336,13 +374,13 @@ function initHeroParticles() {
 }
 
 /* ==========================================================================
-   7. SCROLL EFFECTS (Progress Bar, Parallax, Self-Drawing Timeline)
+   8. SCROLL EFFECTS (Progress Bar, Parallax, Timeline, Word Illumination)
    ========================================================================== */
 function initScrollEffects() {
   const progressBar = document.getElementById("scroll-progress");
   const timeline = document.getElementById("experience-timeline");
   const timelineProgress = document.getElementById("timeline-progress");
-  const parallaxEls = document.querySelectorAll("[data-parallax]");
+  const parallaxEls = document.querySelectorAll("[data-parallax]:not([data-tilt])");
 
   let ticking = false;
 
@@ -359,7 +397,7 @@ function initScrollEffects() {
 
     if (PREFERS_REDUCED_MOTION) return;
 
-    // 2. Hero Parallax (desktop only)
+    // 2. Hero Orb Parallax (desktop only)
     if (window.innerWidth > 720) {
       parallaxEls.forEach((el) => {
         const speed = parseFloat(el.dataset.parallax || "0");
@@ -376,6 +414,9 @@ function initScrollEffects() {
       const drawn = Math.min(1, Math.max(0, (triggerY - rect.top) / rect.height));
       timelineProgress.style.transform = `scaleY(${drawn.toFixed(4)})`;
     }
+
+    // 4. CRED-style Word-by-Word Illumination
+    updateWordIllumination();
   };
 
   const onScroll = () => {
@@ -391,10 +432,9 @@ function initScrollEffects() {
 }
 
 /* ==========================================================================
-   8. SCROLL REVEAL WITH STAGGERED CHILDREN
+   9. SCROLL REVEAL WITH STAGGERED CHILDREN
    ========================================================================== */
 function initScrollReveal() {
-  // Assign staggered transition delays to children inside [data-stagger-group]
   document.querySelectorAll("[data-stagger-group]").forEach((group) => {
     const children = group.querySelectorAll(".reveal-child");
     children.forEach((child, index) => {
@@ -426,7 +466,7 @@ function initScrollReveal() {
 }
 
 /* ==========================================================================
-   9. ANIMATED NUMBER COUNTERS (Real Resume Stats Only)
+   10. ANIMATED NUMBER COUNTERS (Real Resume Stats Only)
    ========================================================================== */
 function initCounters() {
   const counters = document.querySelectorAll("[data-count]");
@@ -442,7 +482,6 @@ function initCounters() {
     const step = (now) => {
       const elapsed = now - start;
       const progress = Math.min(1, elapsed / duration);
-      // Ease out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = (target * eased).toFixed(decimals);
       el.textContent = `${value}${suffix}`;
@@ -473,7 +512,7 @@ function initCounters() {
 }
 
 /* ==========================================================================
-   10. ANIMATED SKILL RINGS & METER BARS
+   11. ANIMATED SKILL RINGS & METER BARS
    ========================================================================== */
 function initSkillMeters() {
   const cards = document.querySelectorAll(".skill-card[data-skill-ratio]");
@@ -506,7 +545,7 @@ function initSkillMeters() {
 }
 
 /* ==========================================================================
-   11. THEME TOGGLE (Smooth Transition, No Flash)
+   12. THEME TOGGLE (Smooth Transition, No Flash)
    ========================================================================== */
 function initThemeToggle() {
   const toggleBtn = document.getElementById("theme-toggle");
@@ -522,7 +561,7 @@ function initThemeToggle() {
 
   toggleBtn.addEventListener("click", () => {
     document.documentElement.classList.add("theme-transition");
-    const current = document.documentElement.getAttribute("data-theme");
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
     const next = current === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     saveTheme(next);
@@ -534,7 +573,7 @@ function initThemeToggle() {
 }
 
 /* ==========================================================================
-   12. MOBILE HAMBURGER NAVIGATION
+   13. MOBILE HAMBURGER NAVIGATION
    ========================================================================== */
 function initMobileNav() {
   const hamburger = document.getElementById("hamburger");
@@ -567,7 +606,7 @@ function initMobileNav() {
 }
 
 /* ==========================================================================
-   13. ACTIVE NAVIGATION HIGHLIGHTING ON SCROLL
+   14. ACTIVE NAVIGATION HIGHLIGHTING ON SCROLL
    ========================================================================== */
 function initActiveNavOnScroll() {
   const sections = document.querySelectorAll("main section[id]");
@@ -595,7 +634,7 @@ function initActiveNavOnScroll() {
 }
 
 /* ==========================================================================
-   14. PROJECT CATEGORY FILTERS
+   15. PROJECT CATEGORY FILTERS
    ========================================================================== */
 function initProjectFilters() {
   const filterBtns = document.querySelectorAll(".filter-btn");
@@ -619,7 +658,7 @@ function initProjectFilters() {
 }
 
 /* ==========================================================================
-   15. COPY EMAIL & CONTACT FORM
+   16. COPY EMAIL & CONTACT FORM
    ========================================================================== */
 function initCopyEmail() {
   const copyBtn = document.getElementById("copy-email-btn");

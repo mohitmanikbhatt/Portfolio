@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,11 +30,11 @@
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
-  <!-- Intro Preloader -->
+  <!-- CRED Vault-Style Preloader -->
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader-inner">
       <div class="preloader-logo">MMB</div>
-      <p class="preloader-name">Mohit Manik Bhatt</p>
+      <p class="preloader-name">MOHIT MANIK BHATT</p>
       <div class="preloader-track">
         <div class="preloader-bar"></div>
       </div>
@@ -90,8 +90,9 @@
   <main>
     <!-- Hero Section -->
     <section class="hero section" id="hero">
-      <!-- Ambient Animated Background & Particle Canvas -->
+      <!-- Ambient Spotlight & Particle Canvas -->
       <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid-lines"></div>
         <div class="hero-orb hero-orb-1" data-parallax="0.14"></div>
         <div class="hero-orb hero-orb-2" data-parallax="-0.1"></div>
         <canvas class="hero-canvas" id="hero-canvas"></canvas>
@@ -128,8 +129,9 @@
             Haldwani, Uttarakhand
           </p>
 
+          <!-- NeoPOP 3D Tactile Buttons -->
           <div class="hero-buttons hero-fade" style="--delay: 0.58s">
-            <a href="assets/resume.html" target="_blank" rel="noopener" class="btn btn-primary" id="download-resume-btn" data-magnetic>
+            <a href="assets/resume.html" target="_blank" rel="noopener" class="btn neopop-btn neopop-primary" id="download-resume-btn" data-magnetic>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -137,7 +139,7 @@
               </svg>
               <span>Download Resume</span>
             </a>
-            <a href="#contact" class="btn btn-secondary" data-magnetic>
+            <a href="#contact" class="btn neopop-btn neopop-secondary" data-magnetic>
               <span>Contact Me</span>
             </a>
           </div>
@@ -173,13 +175,17 @@
           </div>
         </div>
 
-        <aside class="hero-card glass-card hero-fade" style="--delay: 0.38s" data-parallax="0.06" aria-label="Profile Summary">
+        <!-- CRED Metal-Card Inspired Profile Summary -->
+        <aside class="hero-card metal-card hero-fade" style="--delay: 0.38s" data-parallax="0.06" data-tilt aria-label="Profile Summary">
+          <div class="card-glare" aria-hidden="true"></div>
+          <div class="metal-sheen" aria-hidden="true"></div>
           <div class="hero-card-header">
             <div class="avatar-circle" aria-hidden="true">MB</div>
             <div>
               <p class="hero-card-name">Mohit Manik Bhatt</p>
               <p class="hero-card-role">MCA (Computer Science)</p>
             </div>
+            <span class="metal-chip" aria-hidden="true"></span>
           </div>
           <dl class="hero-facts">
             <div class="fact-row">
@@ -209,7 +215,33 @@
       </a>
     </section>
 
-    <!-- About Section -->
+    <!-- CRED-Style Seamless Tech Marquee Strip (Resume Technologies Only) -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <span>PYTHON</span><span class="marquee-sep">&#9670;</span>
+        <span>JAVASCRIPT</span><span class="marquee-sep">&#9670;</span>
+        <span>REACT.JS</span><span class="marquee-sep">&#9670;</span>
+        <span>FASTAPI</span><span class="marquee-sep">&#9670;</span>
+        <span>TENSORFLOW</span><span class="marquee-sep">&#9670;</span>
+        <span>LANGCHAIN</span><span class="marquee-sep">&#9670;</span>
+        <span>CHROMADB</span><span class="marquee-sep">&#9670;</span>
+        <span>MYSQL</span><span class="marquee-sep">&#9670;</span>
+        <span>PHP</span><span class="marquee-sep">&#9670;</span>
+        <span>STREAMLIT</span><span class="marquee-sep">&#9670;</span>
+        <span>PYTHON</span><span class="marquee-sep">&#9670;</span>
+        <span>JAVASCRIPT</span><span class="marquee-sep">&#9670;</span>
+        <span>REACT.JS</span><span class="marquee-sep">&#9670;</span>
+        <span>FASTAPI</span><span class="marquee-sep">&#9670;</span>
+        <span>TENSORFLOW</span><span class="marquee-sep">&#9670;</span>
+        <span>LANGCHAIN</span><span class="marquee-sep">&#9670;</span>
+        <span>CHROMADB</span><span class="marquee-sep">&#9670;</span>
+        <span>MYSQL</span><span class="marquee-sep">&#9670;</span>
+        <span>PHP</span><span class="marquee-sep">&#9670;</span>
+        <span>STREAMLIT</span><span class="marquee-sep">&#9670;</span>
+      </div>
+    </div>
+
+    <!-- About Section (with CRED-Style Scroll-Illuminated Copy) -->
     <section class="section section-alt" id="about">
       <div class="container">
         <div class="section-header reveal">
@@ -217,8 +249,8 @@
           <h2 class="section-title">Career Objective &amp; <span class="text-gradient">Background</span></h2>
         </div>
 
-        <div class="about-card glass-card reveal" data-stagger-group>
-          <p class="about-text reveal-child">
+        <div class="about-card glass-card neopop-surface reveal" data-stagger-group>
+          <p class="about-text word-illuminate" id="word-illuminate">
             I am an MCA student in Computer Science at Amrapali University, Haldwani (CGPA: 9.38), having completed my B.Sc. from Soban Singh Jeena University, Almora. I have hands-on experience building full-stack web applications using HTML, CSS, JavaScript, PHP, and MySQL, alongside machine learning and generative AI systems using Python, TensorFlow, FastAPI, and React.js. I am seeking an internship where I can apply this project experience, contribute to real production code, and grow under experienced engineers.
           </p>
 
@@ -269,7 +301,7 @@
         </div>
 
         <div class="skills-grid" data-stagger-group>
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="0.375">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
             <div class="skill-card-top">
               <h3 class="skill-category">Programming Languages</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -290,7 +322,7 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="0.375">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
             <div class="skill-card-top">
               <h3 class="skill-category">Web Technologies</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -311,7 +343,7 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="1">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="1">
             <div class="skill-card-top">
               <h3 class="skill-category">Frameworks &amp; AI/ML Stack</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -337,7 +369,7 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="0.375">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
             <div class="skill-card-top">
               <h3 class="skill-category">Databases</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -358,7 +390,7 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="0.25">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25">
             <div class="skill-card-top">
               <h3 class="skill-category">Core Concepts</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -377,7 +409,7 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card reveal-child" data-skill-ratio="0.25">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25">
             <div class="skill-card-top">
               <h3 class="skill-category">Tools</h3>
               <div class="skill-ring" aria-hidden="true">
@@ -416,7 +448,7 @@
         </div>
 
         <div class="projects-grid" data-stagger-group>
-          <article class="project-card glass-card reveal-child" data-category="web" data-tilt>
+          <article class="project-card glass-card neopop-surface reveal-child" data-category="web" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
             <div class="project-top">
               <span class="project-type">Full-Stack Web</span>
@@ -441,7 +473,7 @@
             </div>
           </article>
 
-          <article class="project-card glass-card reveal-child" data-category="ai" data-tilt>
+          <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
             <div class="project-top">
               <span class="project-type">AI &amp; ML</span>
@@ -466,7 +498,7 @@
             </div>
           </article>
 
-          <article class="project-card glass-card reveal-child" data-category="ai" data-tilt>
+          <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
             <div class="project-top">
               <span class="project-type">AI &amp; RAG</span>
@@ -491,7 +523,7 @@
             </div>
           </article>
 
-          <article class="project-card glass-card reveal-child" data-category="ai" data-tilt>
+          <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
             <div class="project-top">
               <span class="project-type">Generative AI</span>
@@ -532,7 +564,7 @@
 
           <article class="timeline-item reveal">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card">
+            <div class="cert-card glass-card neopop-surface">
               <div class="cert-header">
                 <span class="cert-badge">Virtual Internship</span>
                 <span class="cert-date">Jul–Aug 2026</span>
@@ -545,7 +577,7 @@
 
           <article class="timeline-item reveal">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card">
+            <div class="cert-card glass-card neopop-surface">
               <div class="cert-header">
                 <span class="cert-badge">Internship Program</span>
                 <span class="cert-date">Aug–Sep 2026</span>
@@ -558,7 +590,7 @@
 
           <article class="timeline-item reveal">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card">
+            <div class="cert-card glass-card neopop-surface">
               <div class="cert-header">
                 <span class="cert-badge">Internships</span>
               </div>
@@ -570,7 +602,7 @@
 
           <article class="timeline-item reveal">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card">
+            <div class="cert-card glass-card neopop-surface">
               <div class="cert-header">
                 <span class="cert-badge">Certification</span>
               </div>
@@ -593,7 +625,7 @@
 
         <div class="edu-layout" data-stagger-group>
           <div class="edu-timeline">
-            <article class="edu-card glass-card reveal-child">
+            <article class="edu-card glass-card neopop-surface reveal-child">
               <div class="edu-top">
                 <h3 class="edu-degree">Master of Computer Applications (MCA), Computer Science</h3>
                 <span class="edu-period">July 2025 – Aug 2027</span>
@@ -602,7 +634,7 @@
               <span class="edu-score">CGPA: 9.38</span>
             </article>
 
-            <article class="edu-card glass-card reveal-child">
+            <article class="edu-card glass-card neopop-surface reveal-child">
               <div class="edu-top">
                 <h3 class="edu-degree">Bachelor of Science (B.Sc.)</h3>
                 <span class="edu-period">Oct 2020 – Oct 2023</span>
@@ -612,7 +644,7 @@
             </article>
           </div>
 
-          <aside class="achievement-card glass-card reveal-child">
+          <aside class="achievement-card glass-card neopop-surface reveal-child">
             <h3 class="achievement-heading">Achievements</h3>
             <div class="achievement-item">
               <span class="achievement-icon" aria-hidden="true">&#9733;</span>
@@ -635,7 +667,7 @@
         </div>
 
         <div class="contact-grid" data-stagger-group>
-          <div class="contact-info glass-card reveal-child">
+          <div class="contact-info glass-card neopop-surface reveal-child">
             <p class="contact-intro">
               I am currently seeking internship opportunities in web development, full-stack engineering, and AI/ML. Feel free to reach out via email, phone, or LinkedIn.
             </p>
@@ -670,7 +702,7 @@
             </div>
           </div>
 
-          <form class="contact-form glass-card reveal-child" id="contact-form" novalidate>
+          <form class="contact-form glass-card neopop-surface reveal-child" id="contact-form" novalidate>
             <div class="form-group">
               <label for="sender-name">Your Name</label>
               <input type="text" id="sender-name" name="name" placeholder="Enter your name" required />
@@ -683,7 +715,7 @@
               <label for="sender-message">Message</label>
               <textarea id="sender-message" name="message" rows="4" placeholder="Write your message..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-primary btn-full" data-magnetic>
+            <button type="submit" class="btn neopop-btn neopop-primary btn-full" data-magnetic>
               <span>Send Message via Email</span>
             </button>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
