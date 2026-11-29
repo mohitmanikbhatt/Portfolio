@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Global Ambient Cursor Spotlight -->
+  <div class="page-spotlight" id="page-spotlight" aria-hidden="true"></div>
+
   <!-- Top Scroll Progress Bar -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
@@ -30,8 +33,10 @@
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
-  <!-- CRED Vault-Style Preloader -->
+  <!-- CRED 3D Vault Split-Curtain Preloader -->
   <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-panel preloader-top"></div>
+    <div class="preloader-panel preloader-bottom"></div>
     <div class="preloader-inner">
       <div class="preloader-logo">MMB</div>
       <p class="preloader-name">MOHIT MANIK BHATT</p>
@@ -88,124 +93,126 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Hero Section (3D Stage + Interactive 3D Polyhedron Canvas + Perspective Floor) -->
     <section class="hero section" id="hero">
-      <!-- Ambient Spotlight & Particle Canvas -->
       <div class="hero-backdrop" aria-hidden="true">
-        <div class="hero-grid-lines"></div>
-        <div class="hero-orb hero-orb-1" data-parallax="0.14"></div>
-        <div class="hero-orb hero-orb-2" data-parallax="-0.1"></div>
+        <div class="hero-3d-floor"></div>
+        <div class="hero-orb hero-orb-1" data-parallax="0.16"></div>
+        <div class="hero-orb hero-orb-2" data-parallax="-0.12"></div>
         <canvas class="hero-canvas" id="hero-canvas"></canvas>
       </div>
 
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="reveal-mask">
-            <span class="status-pill reveal-line" style="--delay: 0.05s">Seeking Software &amp; AI/ML Internships</span>
-          </div>
+      <div class="container hero-stage" id="hero-stage">
+        <div class="hero-grid">
+          <div class="hero-content depth-layer-mid">
+            <div class="reveal-mask">
+              <span class="status-pill reveal-line" style="--delay: 0.05s">Seeking Software &amp; AI/ML Internships</span>
+            </div>
 
-          <h1 class="hero-title">
-            <span class="reveal-mask"><span class="reveal-line" style="--delay: 0.14s">Mohit</span></span>
-            <span class="reveal-mask"><span class="reveal-line text-gradient" style="--delay: 0.24s">Manik Bhatt</span></span>
-          </h1>
+            <h1 class="hero-title depth-layer-front">
+              <span class="reveal-mask"><span class="reveal-line" style="--delay: 0.14s">Mohit</span></span>
+              <span class="reveal-mask"><span class="reveal-line text-gradient" style="--delay: 0.24s">Manik Bhatt</span></span>
+            </h1>
 
-          <div class="reveal-mask">
-            <p class="hero-role-rotator reveal-line" style="--delay: 0.34s">
-              <span class="typed-role" id="typed-role" aria-live="polite">MCA Student</span><span class="typed-caret" aria-hidden="true"></span>
+            <div class="reveal-mask">
+              <p class="hero-role-rotator reveal-line" style="--delay: 0.34s">
+                <span class="typed-role" id="typed-role" aria-live="polite">MCA Student</span><span class="typed-caret" aria-hidden="true"></span>
+              </p>
+            </div>
+
+            <div class="reveal-mask">
+              <p class="hero-tagline reveal-line" style="--delay: 0.42s">
+                Building full-stack web applications and machine learning systems from Haldwani, Uttarakhand.
+              </p>
+            </div>
+
+            <p class="hero-location hero-fade" style="--delay: 0.5s">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Haldwani, Uttarakhand
             </p>
+
+            <!-- NeoPOP 3D Tactile Buttons -->
+            <div class="hero-buttons hero-fade depth-layer-front" style="--delay: 0.58s">
+              <a href="assets/resume.html" target="_blank" rel="noopener" class="btn neopop-btn neopop-primary" id="download-resume-btn" data-magnetic>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Resume</span>
+              </a>
+              <a href="#contact" class="btn neopop-btn neopop-secondary" data-magnetic>
+                <span>Contact Me</span>
+              </a>
+            </div>
+
+            <div class="hero-socials hero-fade" style="--delay: 0.66s" aria-label="Social Links">
+              <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                <span>GitHub</span>
+              </a>
+              <a href="https://linkedin.com/in/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+              <a href="https://web.mybharat.gov.in/youth-publicprofile/details/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="MY Bharat Profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>MY Bharat</span>
+              </a>
+              <a href="mailto:mohitmbhatt22@gmail.com" class="social-link" aria-label="Email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>Email</span>
+              </a>
+            </div>
           </div>
 
-          <div class="reveal-mask">
-            <p class="hero-tagline reveal-line" style="--delay: 0.42s">
-              Building full-stack web applications and machine learning systems from Haldwani, Uttarakhand.
-            </p>
-          </div>
-
-          <p class="hero-location hero-fade" style="--delay: 0.5s">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            Haldwani, Uttarakhand
-          </p>
-
-          <!-- NeoPOP 3D Tactile Buttons -->
-          <div class="hero-buttons hero-fade" style="--delay: 0.58s">
-            <a href="assets/resume.html" target="_blank" rel="noopener" class="btn neopop-btn neopop-primary" id="download-resume-btn" data-magnetic>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Download Resume</span>
-            </a>
-            <a href="#contact" class="btn neopop-btn neopop-secondary" data-magnetic>
-              <span>Contact Me</span>
-            </a>
-          </div>
-
-          <div class="hero-socials hero-fade" style="--delay: 0.66s" aria-label="Social Links">
-            <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
-              </svg>
-              <span>GitHub</span>
-            </a>
-            <a href="https://linkedin.com/in/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-              </svg>
-              <span>LinkedIn</span>
-            </a>
-            <a href="https://web.mybharat.gov.in/youth-publicprofile/details/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="MY Bharat Profile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-              <span>MY Bharat</span>
-            </a>
-            <a href="mailto:mohitmbhatt22@gmail.com" class="social-link" aria-label="Email">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <span>Email</span>
-            </a>
-          </div>
+          <!-- CRED Metal-Card Profile Summary with 3D Pop-Out Inner Layers -->
+          <aside class="hero-card metal-card hero-fade" style="--delay: 0.38s" data-tilt aria-label="Profile Summary">
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="metal-sheen" aria-hidden="true"></div>
+            <div class="hero-card-header tilt-pop-md">
+              <div class="avatar-circle" aria-hidden="true">MB</div>
+              <div>
+                <p class="hero-card-name">Mohit Manik Bhatt</p>
+                <p class="hero-card-role">MCA (Computer Science)</p>
+              </div>
+              <span class="metal-chip" aria-hidden="true"></span>
+            </div>
+            <dl class="hero-facts tilt-pop-sm">
+              <div class="fact-row">
+                <dt>University</dt>
+                <dd>Amrapali University (CGPA: 9.38)</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Focus Areas</dt>
+                <dd>Full-Stack Web &amp; AI/ML Systems</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Core Stack</dt>
+                <dd>Python, JS, PHP, React.js, FastAPI</dd>
+              </div>
+              <div class="fact-row">
+                <dt>Languages</dt>
+                <dd>English, Hindi</dd>
+              </div>
+            </dl>
+          </aside>
         </div>
-
-        <!-- CRED Metal-Card Inspired Profile Summary -->
-        <aside class="hero-card metal-card hero-fade" style="--delay: 0.38s" data-parallax="0.06" data-tilt aria-label="Profile Summary">
-          <div class="card-glare" aria-hidden="true"></div>
-          <div class="metal-sheen" aria-hidden="true"></div>
-          <div class="hero-card-header">
-            <div class="avatar-circle" aria-hidden="true">MB</div>
-            <div>
-              <p class="hero-card-name">Mohit Manik Bhatt</p>
-              <p class="hero-card-role">MCA (Computer Science)</p>
-            </div>
-            <span class="metal-chip" aria-hidden="true"></span>
-          </div>
-          <dl class="hero-facts">
-            <div class="fact-row">
-              <dt>University</dt>
-              <dd>Amrapali University (CGPA: 9.38)</dd>
-            </div>
-            <div class="fact-row">
-              <dt>Focus Areas</dt>
-              <dd>Full-Stack Web &amp; AI/ML Systems</dd>
-            </div>
-            <div class="fact-row">
-              <dt>Core Stack</dt>
-              <dd>Python, JS, PHP, React.js, FastAPI</dd>
-            </div>
-            <div class="fact-row">
-              <dt>Languages</dt>
-              <dd>English, Hindi</dd>
-            </div>
-          </dl>
-        </aside>
       </div>
 
       <!-- Scroll Down Indicator -->
@@ -244,32 +251,36 @@
     <!-- About Section (with CRED-Style Scroll-Illuminated Copy) -->
     <section class="section section-alt" id="about">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal-3d">
           <span class="section-eyebrow">About Me</span>
           <h2 class="section-title">Career Objective &amp; <span class="text-gradient">Background</span></h2>
         </div>
 
-        <div class="about-card glass-card neopop-surface reveal" data-stagger-group>
+        <div class="about-card glass-card neopop-surface reveal-3d" data-stagger-group>
           <p class="about-text word-illuminate" id="word-illuminate">
             I am an MCA student in Computer Science at Amrapali University, Haldwani (CGPA: 9.38), having completed my B.Sc. from Soban Singh Jeena University, Almora. I have hands-on experience building full-stack web applications using HTML, CSS, JavaScript, PHP, and MySQL, alongside machine learning and generative AI systems using Python, TensorFlow, FastAPI, and React.js. I am seeking an internship where I can apply this project experience, contribute to real production code, and grow under experienced engineers.
           </p>
 
           <!-- Animated Counters (Real Resume Stats Only) -->
           <div class="stats-grid reveal-child">
-            <div class="stat-box">
-              <span class="stat-number" data-count="9.38" data-decimals="2">9.38</span>
+            <div class="stat-box" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <span class="stat-number tilt-pop-sm" data-count="9.38" data-decimals="2">9.38</span>
               <span class="stat-label">MCA CGPA (Amrapali Univ.)</span>
             </div>
-            <div class="stat-box">
-              <span class="stat-number" data-count="70.81" data-decimals="2" data-suffix="%">70.81%</span>
+            <div class="stat-box" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <span class="stat-number tilt-pop-sm" data-count="70.81" data-decimals="2" data-suffix="%">70.81%</span>
               <span class="stat-label">B.Sc. Score (SSJU Almora)</span>
             </div>
-            <div class="stat-box">
-              <span class="stat-number" data-count="4" data-decimals="0">4</span>
+            <div class="stat-box" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <span class="stat-number tilt-pop-sm" data-count="4" data-decimals="0">4</span>
               <span class="stat-label">Academic Projects</span>
             </div>
-            <div class="stat-box">
-              <span class="stat-number" data-count="60" data-decimals="0" data-suffix=" hrs">60 hrs</span>
+            <div class="stat-box" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <span class="stat-number tilt-pop-sm" data-count="60" data-decimals="0" data-suffix=" hrs">60 hrs</span>
               <span class="stat-label">Pegasystems &amp; SmartBridge</span>
             </div>
           </div>
@@ -295,14 +306,16 @@
     <!-- Skills Section -->
     <section class="section" id="skills">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal-3d">
           <span class="section-eyebrow">Capabilities</span>
           <h2 class="section-title">Technical <span class="text-gradient">Skills</span></h2>
         </div>
 
         <div class="skills-grid" data-stagger-group>
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Programming Languages</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -312,7 +325,7 @@
                 <span class="ring-count">3</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">Python</span>
               <span class="tag">JavaScript</span>
               <span class="tag">C</span>
@@ -322,8 +335,10 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Web Technologies</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -333,7 +348,7 @@
                 <span class="ring-count">3</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">HTML</span>
               <span class="tag">CSS</span>
               <span class="tag">PHP</span>
@@ -343,8 +358,10 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="1">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="1" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Frameworks &amp; AI/ML Stack</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -354,7 +371,7 @@
                 <span class="ring-count">8</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">React.js</span>
               <span class="tag">FastAPI</span>
               <span class="tag">TensorFlow</span>
@@ -369,8 +386,10 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.375" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Databases</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -380,7 +399,7 @@
                 <span class="ring-count">3</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">SQL</span>
               <span class="tag">MySQL</span>
               <span class="tag">MongoDB (Core Concepts)</span>
@@ -390,8 +409,10 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Core Concepts</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -401,7 +422,7 @@
                 <span class="ring-count">1</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">Data Structures</span>
             </div>
             <div class="skill-meter" aria-hidden="true">
@@ -409,8 +430,10 @@
             </div>
           </article>
 
-          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25">
-            <div class="skill-card-top">
+          <article class="skill-card glass-card neopop-surface reveal-child" data-skill-ratio="0.25" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="skill-card-top tilt-pop-sm">
               <h3 class="skill-category">Tools</h3>
               <div class="skill-ring" aria-hidden="true">
                 <svg viewBox="0 0 44 44">
@@ -420,7 +443,7 @@
                 <span class="ring-count">2</span>
               </div>
             </div>
-            <div class="tag-list">
+            <div class="tag-list tilt-pop-sm">
               <span class="tag">Microsoft Office</span>
               <span class="tag">Tally ERP</span>
             </div>
@@ -435,7 +458,7 @@
     <!-- Projects Section -->
     <section class="section section-alt" id="projects">
       <div class="container">
-        <div class="section-header section-header-row reveal">
+        <div class="section-header section-header-row reveal-3d">
           <div>
             <span class="section-eyebrow">Work</span>
             <h2 class="section-title">Academic <span class="text-gradient">Projects</span></h2>
@@ -450,22 +473,23 @@
         <div class="projects-grid" data-stagger-group>
           <article class="project-card glass-card neopop-surface reveal-child" data-category="web" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
-            <div class="project-top">
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="project-top tilt-pop-sm">
               <span class="project-type">Full-Stack Web</span>
               <span class="project-date">March, 2026</span>
             </div>
-            <h3 class="project-title">Ryde</h3>
-            <p class="project-desc">
+            <h3 class="project-title tilt-pop-md">Ryde</h3>
+            <p class="project-desc tilt-pop-sm">
               Built a full-stack online car rental system with car booking, user login, an admin interface, and booking management, focused on a clean, intuitive UI.
             </p>
-            <div class="tag-list project-tags">
+            <div class="tag-list project-tags tilt-pop-sm">
               <span class="tag">HTML</span>
               <span class="tag">CSS</span>
               <span class="tag">JavaScript</span>
               <span class="tag">PHP</span>
               <span class="tag">MySQL</span>
             </div>
-            <div class="project-footer">
+            <div class="project-footer tilt-pop-sm">
               <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="project-link">
                 <span>View on GitHub</span>
                 <span class="link-arrow" aria-hidden="true">&rarr;</span>
@@ -475,22 +499,23 @@
 
           <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
-            <div class="project-top">
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="project-top tilt-pop-sm">
               <span class="project-type">AI &amp; ML</span>
               <span class="project-date">July, 2026</span>
             </div>
-            <h3 class="project-title">Predictive Maintenance for Manufacturing</h3>
-            <p class="project-desc">
+            <h3 class="project-title tilt-pop-md">Predictive Maintenance for Manufacturing</h3>
+            <p class="project-desc tilt-pop-sm">
               Built an ML system that predicts equipment failure before it happens, with FastAPI backend APIs and a React.js dashboard to visualize predictions and reduce downtime.
             </p>
-            <div class="tag-list project-tags">
+            <div class="tag-list project-tags tilt-pop-sm">
               <span class="tag">Python</span>
               <span class="tag">TensorFlow</span>
               <span class="tag">FastAPI</span>
               <span class="tag">React.js</span>
               <span class="tag">MySQL</span>
             </div>
-            <div class="project-footer">
+            <div class="project-footer tilt-pop-sm">
               <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="project-link">
                 <span>View on GitHub</span>
                 <span class="link-arrow" aria-hidden="true">&rarr;</span>
@@ -500,22 +525,23 @@
 
           <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
-            <div class="project-top">
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="project-top tilt-pop-sm">
               <span class="project-type">AI &amp; RAG</span>
               <span class="project-date">2026</span>
             </div>
-            <h3 class="project-title">Amrapali University AI Campus Assistant</h3>
-            <p class="project-desc">
+            <h3 class="project-title tilt-pop-md">Amrapali University AI Campus Assistant</h3>
+            <p class="project-desc tilt-pop-sm">
               Built a RAG chatbot answering student questions on courses, fee concessions, hostels, and placements, with a Streamlit UI supporting session export and domicile-based fee concession logic.
             </p>
-            <div class="tag-list project-tags">
+            <div class="tag-list project-tags tilt-pop-sm">
               <span class="tag">Python</span>
               <span class="tag">Streamlit</span>
               <span class="tag">ChromaDB</span>
               <span class="tag">Sentence Transformers</span>
               <span class="tag">Groq/Gemini API</span>
             </div>
-            <div class="project-footer">
+            <div class="project-footer tilt-pop-sm">
               <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="project-link">
                 <span>View on GitHub</span>
                 <span class="link-arrow" aria-hidden="true">&rarr;</span>
@@ -525,20 +551,21 @@
 
           <article class="project-card glass-card neopop-surface reveal-child" data-category="ai" data-tilt>
             <div class="card-glare" aria-hidden="true"></div>
-            <div class="project-top">
+            <div class="holo-border" aria-hidden="true"></div>
+            <div class="project-top tilt-pop-sm">
               <span class="project-type">Generative AI</span>
               <span class="project-date">2026</span>
             </div>
-            <h3 class="project-title">AI Brand Voice Generator</h3>
-            <p class="project-desc">
+            <h3 class="project-title tilt-pop-md">AI Brand Voice Generator</h3>
+            <p class="project-desc tilt-pop-sm">
               Built a GenAI web app that learns a brand's tone from sample text and generates on-brand marketing content — posts, emails, taglines, blog intros.
             </p>
-            <div class="tag-list project-tags">
+            <div class="tag-list project-tags tilt-pop-sm">
               <span class="tag">Python</span>
               <span class="tag">Google Gemini</span>
               <span class="tag">LangChain</span>
             </div>
-            <div class="project-footer">
+            <div class="project-footer tilt-pop-sm">
               <a href="https://github.com/mohitmanikbhatt" target="_blank" rel="noopener noreferrer" class="project-link">
                 <span>View on GitHub</span>
                 <span class="link-arrow" aria-hidden="true">&rarr;</span>
@@ -549,10 +576,10 @@
       </div>
     </section>
 
-    <!-- Internships & Certifications Section (Self-Drawing Scroll Timeline) -->
+    <!-- Internships & Certifications Section (Self-Drawing Scroll Timeline + 3D Swing) -->
     <section class="section" id="experience">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal-3d">
           <span class="section-eyebrow">Training &amp; Credentials</span>
           <h2 class="section-title">Virtual Internships &amp; <span class="text-gradient">Certifications</span></h2>
         </div>
@@ -562,51 +589,55 @@
             <div class="timeline-progress" id="timeline-progress"></div>
           </div>
 
-          <article class="timeline-item reveal">
+          <article class="timeline-item reveal-3d-swing">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card neopop-surface">
-              <div class="cert-header">
+            <div class="cert-card glass-card neopop-surface" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="cert-header tilt-pop-sm">
                 <span class="cert-badge">Virtual Internship</span>
                 <span class="cert-date">Jul–Aug 2026</span>
               </div>
-              <h3 class="cert-title">Google Cloud Generative AI</h3>
+              <h3 class="cert-title tilt-pop-sm">Google Cloud Generative AI</h3>
               <p class="cert-org">SmartBridge &times; NASSCOM</p>
               <p class="cert-detail">Focus areas: Gemini, GenAI, and MLOps.</p>
             </div>
           </article>
 
-          <article class="timeline-item reveal">
+          <article class="timeline-item reveal-3d-swing">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card neopop-surface">
-              <div class="cert-header">
+            <div class="cert-card glass-card neopop-surface" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="cert-header tilt-pop-sm">
                 <span class="cert-badge">Internship Program</span>
                 <span class="cert-date">Aug–Sep 2026</span>
               </div>
-              <h3 class="cert-title">National Internship Program</h3>
+              <h3 class="cert-title tilt-pop-sm">National Internship Program</h3>
               <p class="cert-org">Pegasystems &amp; SmartBridge</p>
               <p class="cert-detail">60 hours covering workflow automation &amp; low-code development.</p>
             </div>
           </article>
 
-          <article class="timeline-item reveal">
+          <article class="timeline-item reveal-3d-swing">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card neopop-surface">
-              <div class="cert-header">
+            <div class="cert-card glass-card neopop-surface" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="cert-header tilt-pop-sm">
                 <span class="cert-badge">Internships</span>
               </div>
-              <h3 class="cert-title">AI/ML &amp; Enterprise Platform Internships</h3>
+              <h3 class="cert-title tilt-pop-sm">AI/ML &amp; Enterprise Platform Internships</h3>
               <p class="cert-org">Aarsh AI &amp; SmartBridge (ServiceNow)</p>
               <p class="cert-detail">Aarsh AI Internship in AI/ML, and ServiceNow Virtual Internship (SmartBridge).</p>
             </div>
           </article>
 
-          <article class="timeline-item reveal">
+          <article class="timeline-item reveal-3d-swing">
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="cert-card glass-card neopop-surface">
-              <div class="cert-header">
+            <div class="cert-card glass-card neopop-surface" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="cert-header tilt-pop-sm">
                 <span class="cert-badge">Certification</span>
               </div>
-              <h3 class="cert-title">MongoDB Architecture &amp; Data Modeling</h3>
+              <h3 class="cert-title tilt-pop-sm">MongoDB Architecture &amp; Data Modeling</h3>
               <p class="cert-org">MongoDB</p>
               <p class="cert-detail">MongoDB: Core Concepts &amp; Architecture, and Relational-to-Document Data Modeling.</p>
             </div>
@@ -618,35 +649,38 @@
     <!-- Education & Achievements Section -->
     <section class="section section-alt" id="education">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal-3d">
           <span class="section-eyebrow">Academic Background</span>
           <h2 class="section-title">Education &amp; <span class="text-gradient">Achievements</span></h2>
         </div>
 
         <div class="edu-layout" data-stagger-group>
           <div class="edu-timeline">
-            <article class="edu-card glass-card neopop-surface reveal-child">
-              <div class="edu-top">
+            <article class="edu-card glass-card neopop-surface reveal-child" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="edu-top tilt-pop-sm">
                 <h3 class="edu-degree">Master of Computer Applications (MCA), Computer Science</h3>
                 <span class="edu-period">July 2025 – Aug 2027</span>
               </div>
               <p class="edu-school">Amrapali University, Haldwani, Uttarakhand</p>
-              <span class="edu-score">CGPA: 9.38</span>
+              <span class="edu-score tilt-pop-sm">CGPA: 9.38</span>
             </article>
 
-            <article class="edu-card glass-card neopop-surface reveal-child">
-              <div class="edu-top">
+            <article class="edu-card glass-card neopop-surface reveal-child" data-tilt>
+              <div class="card-glare" aria-hidden="true"></div>
+              <div class="edu-top tilt-pop-sm">
                 <h3 class="edu-degree">Bachelor of Science (B.Sc.)</h3>
                 <span class="edu-period">Oct 2020 – Oct 2023</span>
               </div>
               <p class="edu-school">Soban Singh Jeena University (SSJU), Almora, Uttarakhand</p>
-              <span class="edu-score">Percentage: 70.81%</span>
+              <span class="edu-score tilt-pop-sm">Percentage: 70.81%</span>
             </article>
           </div>
 
-          <aside class="achievement-card glass-card neopop-surface reveal-child">
-            <h3 class="achievement-heading">Achievements</h3>
-            <div class="achievement-item">
+          <aside class="achievement-card glass-card neopop-surface reveal-child" data-tilt>
+            <div class="card-glare" aria-hidden="true"></div>
+            <h3 class="achievement-heading tilt-pop-sm">Achievements</h3>
+            <div class="achievement-item tilt-pop-sm">
               <span class="achievement-icon" aria-hidden="true">&#9733;</span>
               <div>
                 <p class="achievement-title">Startup Genesis 2026</p>
@@ -661,7 +695,7 @@
     <!-- Contact Section -->
     <section class="section" id="contact">
       <div class="container">
-        <div class="section-header reveal">
+        <div class="section-header reveal-3d">
           <span class="section-eyebrow">Get In Touch</span>
           <h2 class="section-title">Contact <span class="text-gradient">Me</span></h2>
         </div>

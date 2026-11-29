@@ -1,8 +1,8 @@
 /* ==========================================================================
-   ANIMATION CONFIGURATION (Edit values here to tweak speed & intensity)
+   ANIMATION & 3D ENGINE CONFIGURATION (Edit values to tweak speed & depth)
    ========================================================================== */
 const ANIMATION_CONFIG = {
-  // Vault preloader duration in milliseconds (set to 0 to disable)
+  // Vault split-curtain preloader duration in milliseconds (0 to disable)
   preloaderMinMs: 700,
 
   // Typing / rotating role animation
@@ -14,11 +14,14 @@ const ANIMATION_CONFIG = {
   // Custom cursor trailing ring smoothness (0.1 = floaty, 0.35 = snappy)
   cursorLerp: 0.18,
 
-  // Magnetic button pull strength (px offset multiplier)
-  magneticStrength: 0.24,
+  // Magnetic button pull strength
+  magneticStrength: 0.25,
 
-  // 3D card tilt max angle in degrees (Metal Hero Card & Project Cards)
-  tiltMaxDeg: 7.5,
+  // 3D card tilt max angle in degrees (Metal Card, Projects, Skills, Stats)
+  tiltMaxDeg: 10,
+
+  // Hero 3D stage mouse parallax tilt (degrees)
+  heroStageTiltDeg: 2.8,
 
   // Scroll reveal stagger delay between sibling cards (ms)
   staggerStepMs: 85,
@@ -26,13 +29,19 @@ const ANIMATION_CONFIG = {
   // Number counter animation duration (ms)
   counterDurationMs: 1300,
 
-  // Hero background particles (desktop only)
-  particleCount: 34,
-  particleMaxDistance: 130,
-  particleSpeed: 0.32,
+  // Pure-JS 3D Canvas Polyhedron + Starfield Engine (desktop only)
+  canvas3D: {
+    fov: 520,
+    polyRadius: 185,
+    ringRadius: 245,
+    starCount: 55,
+    baseSpeedY: 0.0045,
+    baseSpeedX: 0.0022,
+    mouseInfluence: 0.65,
+  },
 };
 
-// Feature flags derived from user device & accessibility preferences
+// Feature flags derived from device & accessibility preferences
 const PREFERS_REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -54,17 +63,18 @@ document.addEventListener("DOMContentLoaded", () => {
   initCopyEmail();
   initContactForm();
 
-  // Desktop-only pointer & background effects (skipped on touch / reduced motion)
+  // Desktop-only 3D, pointer & spotlight effects (disabled on touch / reduced motion)
   if (!PREFERS_REDUCED_MOTION && IS_FINE_POINTER && window.innerWidth > 720) {
-    initCustomCursor();
+    initCustomCursorAndSpotlight();
     initMagneticButtons();
     initCardTilt();
-    initHeroParticles();
+    initHeroStageParallax();
+    init3DHeroEngine();
   }
 });
 
 /* ==========================================================================
-   1. VAULT PRELOADER & HERO ENTRY
+   1. VAULT SPLIT-CURTAIN PRELOADER & HERO ENTRY
    ========================================================================== */
 function initPreloader() {
   const preloader = document.getElementById("preloader");
@@ -164,11 +174,12 @@ function updateWordIllumination() {
 }
 
 /* ==========================================================================
-   4. CUSTOM CURSOR (Dot + Trailing Ring)
+   4. CUSTOM CURSOR + GLOBAL AMBIENT SPOTLIGHT
    ========================================================================== */
-function initCustomCursor() {
+function initCustomCursorAndSpotlight() {
   const dot = document.getElementById("cursor-dot");
   const ring = document.getElementById("cursor-ring");
+  const spotlight = document.getElementById("page-spotlight");
   if (!dot || !ring) return;
 
   document.body.classList.add("has-custom-cursor");
@@ -186,12 +197,18 @@ function initCustomCursor() {
     mouseY = e.clientY;
     dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
 
+    if (spotlight) {
+      spotlight.style.setProperty("--spot-x", `${mouseX}px`);
+      spotlight.style.setProperty("--spot-y", `${mouseY}px`);
+    }
+
     if (!visible) {
       visible = true;
       ringX = mouseX;
       ringY = mouseY;
       dot.classList.add("is-visible");
       ring.classList.add("is-visible");
+      if (spotlight) spotlight.classList.add("is-active");
     }
 
     const hovered = e.target.closest(interactiveSelector);
@@ -202,6 +219,7 @@ function initCustomCursor() {
     visible = false;
     dot.classList.remove("is-visible");
     ring.classList.remove("is-visible");
+    if (spotlight) spotlight.classList.remove("is-active");
   });
 
   const renderRing = () => {
@@ -236,7 +254,30 @@ function initMagneticButtons() {
 }
 
 /* ==========================================================================
-   6. 3D CARD TILT + GLARE (Metal Profile Card & Project Cards)
+   6. HERO 3D STAGE PARALLAX (Multi-Layer Depth Separation)
+   ========================================================================== */
+function initHeroStageParallax() {
+  const hero = document.getElementById("hero");
+  const grid = document.querySelector("#hero-stage .hero-grid");
+  if (!hero || !grid) return;
+
+  hero.addEventListener("mousemove", (e) => {
+    const rect = hero.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+    const rotY = nx * ANIMATION_CONFIG.heroStageTiltDeg * 2;
+    const rotX = -ny * ANIMATION_CONFIG.heroStageTiltDeg * 2;
+    grid.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  });
+
+  hero.addEventListener("mouseleave", () => {
+    grid.style.transform = "rotateX(0deg) rotateY(0deg)";
+  });
+}
+
+/* ==========================================================================
+   7. 3D CARD TILT + HOLOGRAPHIC FOIL ANGLE + GLARE
    ========================================================================== */
 function initCardTilt() {
   const cards = document.querySelectorAll("[data-tilt]");
@@ -254,10 +295,12 @@ function initCardTilt() {
 
       const rotateY = (px - 0.5) * (ANIMATION_CONFIG.tiltMaxDeg * 2);
       const rotateX = (0.5 - py) * (ANIMATION_CONFIG.tiltMaxDeg * 2);
+      const angleDeg = Math.atan2(py - 0.5, px - 0.5) * (180 / Math.PI) + 90;
 
-      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+      card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px)`;
       card.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
       card.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+      card.style.setProperty("--pointer-angle", `${angleDeg.toFixed(1)}deg`);
     });
 
     card.addEventListener("mouseleave", () => {
@@ -268,9 +311,9 @@ function initCardTilt() {
 }
 
 /* ==========================================================================
-   7. HERO PARTICLE CANVAS (Synced to CRED Obsidian / Light Theme)
+   8. PURE-VANILLA 3D CANVAS ENGINE (Icosahedron + Gyro Rings + 3D Starfield)
    ========================================================================== */
-function initHeroParticles() {
+function init3DHeroEngine() {
   const canvas = document.getElementById("hero-canvas");
   const heroSection = document.getElementById("hero");
   if (!canvas || !heroSection) return;
@@ -278,93 +321,219 @@ function initHeroParticles() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  const cfg = ANIMATION_CONFIG.canvas3D;
   let width = 0;
   let height = 0;
-  let particles = [];
   let isHeroVisible = true;
   let rafId = null;
+
+  // Build unit icosahedron vertices & 30 edges
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const rawVerts = [
+    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+  ];
+
+  const icosaVerts = rawVerts.map(([x, y, z]) => {
+    const len = Math.hypot(x, y, z);
+    return { x: x / len, y: y / len, z: z / len };
+  });
+
+  const icosaEdges = [];
+  for (let i = 0; i < icosaVerts.length; i += 1) {
+    for (let j = i + 1; j < icosaVerts.length; j += 1) {
+      const d = Math.hypot(
+        icosaVerts[i].x - icosaVerts[j].x,
+        icosaVerts[i].y - icosaVerts[j].y,
+        icosaVerts[i].z - icosaVerts[j].z
+      );
+      if (d < 1.15) {
+        icosaEdges.push([i, j]);
+      }
+    }
+  }
+
+  // Orbiting gyroscope ring points
+  const ringSegments = 36;
+  const ringA = Array.from({ length: ringSegments }, (_, i) => {
+    const a = (i / ringSegments) * Math.PI * 2;
+    return { x: Math.cos(a), y: Math.sin(a) * 0.35, z: Math.sin(a) };
+  });
+  const ringB = Array.from({ length: ringSegments }, (_, i) => {
+    const a = (i / ringSegments) * Math.PI * 2;
+    return { x: Math.cos(a) * 0.85, y: Math.sin(a), z: Math.sin(a) * 0.45 };
+  });
+
+  // 3D Starfield nodes
+  let stars = [];
+  const createStars = () => {
+    stars = Array.from({ length: cfg.starCount }, () => ({
+      x: (Math.random() - 0.5) * width * 1.1,
+      y: (Math.random() - 0.5) * height * 1.1,
+      z: (Math.random() - 0.5) * 420,
+      r: Math.random() * 1.6 + 0.7,
+    }));
+  };
 
   const resize = () => {
     width = heroSection.clientWidth;
     height = heroSection.clientHeight;
     canvas.width = width;
     canvas.height = height;
+    createStars();
   };
 
-  const createParticles = () => {
-    particles = Array.from({ length: ANIMATION_CONFIG.particleCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * ANIMATION_CONFIG.particleSpeed * 2,
-      vy: (Math.random() - 0.5) * ANIMATION_CONFIG.particleSpeed * 2,
-      r: Math.random() * 1.6 + 0.9,
-    }));
+  let angleX = 0.25;
+  let angleY = 0;
+  let mouseNormX = 0;
+  let mouseNormY = 0;
+  let smoothMouseX = 0;
+  let smoothMouseY = 0;
+
+  heroSection.addEventListener("mousemove", (e) => {
+    const rect = heroSection.getBoundingClientRect();
+    mouseNormX = (e.clientX - rect.left) / rect.width - 0.5;
+    mouseNormY = (e.clientY - rect.top) / rect.height - 0.5;
+  });
+
+  const rotate3D = (pt, ax, ay) => {
+    // Rotate Y
+    const cosY = Math.cos(ay);
+    const sinY = Math.sin(ay);
+    const x1 = pt.x * cosY - pt.z * sinY;
+    const z1 = pt.x * sinY + pt.z * cosY;
+
+    // Rotate X
+    const cosX = Math.cos(ax);
+    const sinX = Math.sin(ax);
+    const y2 = pt.y * cosX - z1 * sinX;
+    const z2 = pt.y * sinX + z1 * cosX;
+
+    return { x: x1, y: y2, z: z2 };
   };
 
-  const getAccentRgb = () => {
+  const project = (pt, centerX, centerY) => {
+    const scale = cfg.fov / (cfg.fov + pt.z);
+    return {
+      x: centerX + pt.x * scale,
+      y: centerY + pt.y * scale,
+      z: pt.z,
+      scale,
+    };
+  };
+
+  const getColors = () => {
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    return isLight ? "91, 70, 246" : "243, 210, 138";
+    return isLight
+      ? { primary: "91, 70, 246", secondary: "13, 13, 13" }
+      : { primary: "243, 210, 138", secondary: "6, 194, 112" };
   };
 
-  const draw = () => {
+  const render = () => {
     if (!isHeroVisible) {
       rafId = null;
       return;
     }
 
     ctx.clearRect(0, 0, width, height);
-    const rgb = getAccentRgb();
-    const maxDist = ANIMATION_CONFIG.particleMaxDistance;
 
-    for (let i = 0; i < particles.length; i += 1) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
+    smoothMouseX += (mouseNormX - smoothMouseX) * 0.06;
+    smoothMouseY += (mouseNormY - smoothMouseY) * 0.06;
 
-      if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
+    angleY += cfg.baseSpeedY;
+    angleX += cfg.baseSpeedX;
 
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb}, 0.42)`;
-      ctx.fill();
+    const totalRotY = angleY + smoothMouseX * cfg.mouseInfluence;
+    const totalRotX = angleX - smoothMouseY * cfg.mouseInfluence;
 
-      for (let j = i + 1; j < particles.length; j += 1) {
-        const q = particles[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const dist = Math.hypot(dx, dy);
+    const centerX = width * 0.72;
+    const centerY = height * 0.5;
+    const palette = getColors();
 
-        if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.16;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
+    // 1. Draw 3D Starfield
+    for (let i = 0; i < stars.length; i += 1) {
+      const s = stars[i];
+      const rotated = rotate3D(s, smoothMouseY * 0.25, angleY * 0.35 + smoothMouseX * 0.25);
+      const p = project(rotated, width * 0.5, height * 0.5);
+      if (p.scale > 0.2) {
+        const alpha = Math.min(0.55, Math.max(0.08, p.scale * 0.36));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, s.r * p.scale, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${palette.primary}, ${alpha.toFixed(3)})`;
+        ctx.fill();
       }
     }
 
-    rafId = requestAnimationFrame(draw);
+    // 2. Draw Orbiting 3D Gyroscope Rings
+    const drawRing = (ringPoints, radius, rotOffset, rgb) => {
+      const projectedRing = ringPoints.map((pt) => {
+        const scaled = { x: pt.x * radius, y: pt.y * radius, z: pt.z * radius };
+        const rotated = rotate3D(scaled, totalRotX + rotOffset, totalRotY - rotOffset);
+        return project(rotated, centerX, centerY);
+      });
+
+      for (let i = 0; i < projectedRing.length; i += 1) {
+        const a = projectedRing[i];
+        const b = projectedRing[(i + 1) % projectedRing.length];
+        const depthAlpha = Math.min(0.42, Math.max(0.06, (1 - (a.z + radius) / (radius * 2.4)) * 0.42));
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(${rgb}, ${depthAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    };
+
+    drawRing(ringA, cfg.ringRadius, 0.35, palette.secondary);
+    drawRing(ringB, cfg.ringRadius * 0.88, -0.5, palette.primary);
+
+    // 3. Draw 3D Polyhedron (Icosahedron Wireframe + Depth-Sorted Glowing Nodes)
+    const projVerts = icosaVerts.map((v) => {
+      const scaled = { x: v.x * cfg.polyRadius, y: v.y * cfg.polyRadius, z: v.z * cfg.polyRadius };
+      const rotated = rotate3D(scaled, totalRotX, totalRotY);
+      return project(rotated, centerX, centerY);
+    });
+
+    for (let i = 0; i < icosaEdges.length; i += 1) {
+      const [idxA, idxB] = icosaEdges[i];
+      const a = projVerts[idxA];
+      const b = projVerts[idxB];
+      const avgZ = (a.z + b.z) * 0.5;
+      const depthAlpha = Math.min(0.58, Math.max(0.1, (1 - (avgZ + cfg.polyRadius) / (cfg.polyRadius * 2.3)) * 0.58));
+
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = `rgba(${palette.primary}, ${depthAlpha.toFixed(3)})`;
+      ctx.lineWidth = avgZ < 0 ? 1.5 : 0.9;
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < projVerts.length; i += 1) {
+      const v = projVerts[i];
+      const nodeAlpha = Math.min(0.9, Math.max(0.18, v.scale * 0.7));
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, 2.8 * v.scale, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${i % 2 === 0 ? palette.primary : palette.secondary}, ${nodeAlpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(render);
   };
 
   resize();
-  createParticles();
-  draw();
+  render();
 
-  window.addEventListener("resize", () => {
-    resize();
-    createParticles();
-  });
+  window.addEventListener("resize", resize);
 
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         isHeroVisible = entries[0].isIntersecting;
         if (isHeroVisible && !rafId) {
-          draw();
+          render();
         }
       },
       { threshold: 0.05 }
@@ -374,7 +543,7 @@ function initHeroParticles() {
 }
 
 /* ==========================================================================
-   8. SCROLL EFFECTS (Progress Bar, Parallax, Timeline, Word Illumination)
+   9. SCROLL EFFECTS (Progress Bar, Parallax, Timeline, Word Illumination)
    ========================================================================== */
 function initScrollEffects() {
   const progressBar = document.getElementById("scroll-progress");
@@ -389,7 +558,6 @@ function initScrollEffects() {
     const scrollY = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
 
-    // 1. Top Scroll Progress Bar
     if (progressBar && docHeight > 0) {
       const ratio = Math.min(1, Math.max(0, scrollY / docHeight));
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
@@ -397,7 +565,6 @@ function initScrollEffects() {
 
     if (PREFERS_REDUCED_MOTION) return;
 
-    // 2. Hero Orb Parallax (desktop only)
     if (window.innerWidth > 720) {
       parallaxEls.forEach((el) => {
         const speed = parseFloat(el.dataset.parallax || "0");
@@ -407,7 +574,6 @@ function initScrollEffects() {
       });
     }
 
-    // 3. Experience Timeline Self-Drawing Line
     if (timeline && timelineProgress) {
       const rect = timeline.getBoundingClientRect();
       const triggerY = window.innerHeight * 0.72;
@@ -415,7 +581,6 @@ function initScrollEffects() {
       timelineProgress.style.transform = `scaleY(${drawn.toFixed(4)})`;
     }
 
-    // 4. CRED-style Word-by-Word Illumination
     updateWordIllumination();
   };
 
@@ -432,7 +597,7 @@ function initScrollEffects() {
 }
 
 /* ==========================================================================
-   9. SCROLL REVEAL WITH STAGGERED CHILDREN
+   10. 3D SCROLL REVEAL WITH STAGGERED CHILDREN
    ========================================================================== */
 function initScrollReveal() {
   document.querySelectorAll("[data-stagger-group]").forEach((group) => {
@@ -442,7 +607,7 @@ function initScrollReveal() {
     });
   });
 
-  const targets = document.querySelectorAll(".reveal, .reveal-child");
+  const targets = document.querySelectorAll(".reveal, .reveal-child, .reveal-3d, .reveal-3d-swing");
   if (!targets.length) return;
 
   if (PREFERS_REDUCED_MOTION || !("IntersectionObserver" in window)) {
@@ -466,7 +631,7 @@ function initScrollReveal() {
 }
 
 /* ==========================================================================
-   10. ANIMATED NUMBER COUNTERS (Real Resume Stats Only)
+   11. ANIMATED NUMBER COUNTERS (Real Resume Stats Only)
    ========================================================================== */
 function initCounters() {
   const counters = document.querySelectorAll("[data-count]");
@@ -512,7 +677,7 @@ function initCounters() {
 }
 
 /* ==========================================================================
-   11. ANIMATED SKILL RINGS & METER BARS
+   12. ANIMATED SKILL RINGS & METER BARS
    ========================================================================== */
 function initSkillMeters() {
   const cards = document.querySelectorAll(".skill-card[data-skill-ratio]");
@@ -545,7 +710,7 @@ function initSkillMeters() {
 }
 
 /* ==========================================================================
-   12. THEME TOGGLE (Smooth Transition, No Flash)
+   13. THEME TOGGLE (Smooth Transition, No Flash)
    ========================================================================== */
 function initThemeToggle() {
   const toggleBtn = document.getElementById("theme-toggle");
@@ -573,7 +738,7 @@ function initThemeToggle() {
 }
 
 /* ==========================================================================
-   13. MOBILE HAMBURGER NAVIGATION
+   14. MOBILE HAMBURGER NAVIGATION
    ========================================================================== */
 function initMobileNav() {
   const hamburger = document.getElementById("hamburger");
@@ -606,7 +771,7 @@ function initMobileNav() {
 }
 
 /* ==========================================================================
-   14. ACTIVE NAVIGATION HIGHLIGHTING ON SCROLL
+   15. ACTIVE NAVIGATION HIGHLIGHTING ON SCROLL
    ========================================================================== */
 function initActiveNavOnScroll() {
   const sections = document.querySelectorAll("main section[id]");
@@ -634,7 +799,7 @@ function initActiveNavOnScroll() {
 }
 
 /* ==========================================================================
-   15. PROJECT CATEGORY FILTERS
+   16. PROJECT CATEGORY FILTERS
    ========================================================================== */
 function initProjectFilters() {
   const filterBtns = document.querySelectorAll(".filter-btn");
@@ -658,7 +823,7 @@ function initProjectFilters() {
 }
 
 /* ==========================================================================
-   16. COPY EMAIL & CONTACT FORM
+   17. COPY EMAIL & CONTACT FORM
    ========================================================================== */
 function initCopyEmail() {
   const copyBtn = document.getElementById("copy-email-btn");
