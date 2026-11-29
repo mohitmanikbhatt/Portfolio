@@ -1,587 +1,513 @@
 /* ==========================================================================
-   ANIMATION & 3D ENGINE CONFIGURATION (Edit values to tweak speed & depth)
+   MOTION & 3D CRYSTAL CONFIGURATION (Tweak speed & intensity here)
    ========================================================================== */
-const ANIMATION_CONFIG = {
-  // Vault split-curtain preloader duration in milliseconds (0 to disable)
-  preloaderMinMs: 700,
+const MOTION_CONFIG = {
+  // Entry gate [ ENTER ] auto-dismiss delay in ms (click [ ENTER ] to skip immediately)
+  entryAutoDismissMs: 1100,
 
-  // Typing / rotating role animation
-  roles: ["MCA Student", "Web Developer", "Full-Stack & AI/ML Builder"],
-  typeSpeedMs: 65,
-  deleteSpeedMs: 38,
-  rolePauseMs: 1700,
-
-  // Custom cursor trailing ring smoothness (0.1 = floaty, 0.35 = snappy)
-  cursorLerp: 0.18,
-
-  // Magnetic button pull strength
-  magneticStrength: 0.25,
-
-  // 3D card tilt max angle in degrees (Metal Card, Projects, Skills, Stats)
-  tiltMaxDeg: 10,
-
-  // Hero 3D stage mouse parallax tilt (degrees)
-  heroStageTiltDeg: 2.8,
-
-  // Scroll reveal stagger delay between sibling cards (ms)
-  staggerStepMs: 85,
-
-  // Number counter animation duration (ms)
-  counterDurationMs: 1300,
-
-  // Pure-JS 3D Canvas Polyhedron + Starfield Engine (desktop only)
-  canvas3D: {
-    fov: 520,
-    polyRadius: 185,
-    ringRadius: 245,
-    starCount: 55,
-    baseSpeedY: 0.0045,
-    baseSpeedX: 0.0022,
-    mouseInfluence: 0.65,
+  // Persistent 3D Crystal Companion settings
+  crystal: {
+    fov: 540,
+    baseSize: 135,
+    rotSpeedY: 0.006,
+    rotSpeedX: 0.0025,
+    mouseSteer: 0.55,
+    shardCount: 8,
   },
+
+  // Difference-blend cursor smoothing
+  cursorLerp: 0.2,
+
+  // Animated counter duration (ms)
+  counterDurationMs: 1200,
 };
 
-// Feature flags derived from device & accessibility preferences
 const PREFERS_REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-// Enable progressive CSS animation states only when JavaScript executes
 document.documentElement.classList.add("js-enabled");
 
 document.addEventListener("DOMContentLoaded", () => {
-  initThemeToggle();
-  initMobileNav();
-  initPreloader();
-  initRoleRotator();
-  initWordIllumination();
-  initScrollEffects();
-  initScrollReveal();
+  initEntryGate();
+  initMenuDrawer();
+  initScrollReveals();
   initCounters();
-  initSkillMeters();
-  initActiveNavOnScroll();
-  initProjectFilters();
+  initWorksControls();
+  initScrollOrchestration();
+  initDisciplineInteractions();
+  initWakeDreamSystem();
   initCopyEmail();
   initContactForm();
 
-  // Desktop-only 3D, pointer & spotlight effects (disabled on touch / reduced motion)
-  if (!PREFERS_REDUCED_MOTION && IS_FINE_POINTER && window.innerWidth > 720) {
-    initCustomCursorAndSpotlight();
-    initMagneticButtons();
-    initCardTilt();
-    initHeroStageParallax();
-    init3DHeroEngine();
+  if (!PREFERS_REDUCED_MOTION && IS_FINE_POINTER) {
+    initCustomCursor();
+  }
+
+  if (!PREFERS_REDUCED_MOTION) {
+    init3DCrystalCompanion();
   }
 });
 
 /* ==========================================================================
-   1. VAULT SPLIT-CURTAIN PRELOADER & HERO ENTRY
+   1. ENTRY GATE ([ ENTER ])
    ========================================================================== */
-function initPreloader() {
-  const preloader = document.getElementById("preloader");
-  const revealHero = () => document.body.classList.add("hero-ready");
+function initEntryGate() {
+  const gate = document.getElementById("entry-gate");
+  const btn = document.getElementById("entry-btn");
+  if (!gate) return;
 
-  if (!preloader || PREFERS_REDUCED_MOTION || ANIMATION_CONFIG.preloaderMinMs <= 0) {
-    if (preloader) preloader.classList.add("is-done");
-    revealHero();
+  const dismiss = () => gate.classList.add("is-dismissed");
+
+  if (PREFERS_REDUCED_MOTION) {
+    dismiss();
     return;
   }
 
-  setTimeout(() => {
-    preloader.classList.add("is-done");
-    requestAnimationFrame(revealHero);
-  }, ANIMATION_CONFIG.preloaderMinMs);
+  if (btn) btn.addEventListener("click", dismiss);
+  setTimeout(dismiss, MOTION_CONFIG.entryAutoDismissMs);
 }
 
 /* ==========================================================================
-   2. HERO TYPING / ROTATING ROLES
+   2. MINIMALIST RIGHT-ALIGNED MENU DRAWER
    ========================================================================== */
-function initRoleRotator() {
-  const el = document.getElementById("typed-role");
-  const roles = ANIMATION_CONFIG.roles;
-  if (!el || !roles.length || PREFERS_REDUCED_MOTION) return;
+function initMenuDrawer() {
+  const toggle = document.getElementById("menu-toggle");
+  const toggleText = toggle ? toggle.querySelector(".menu-toggle-text") : null;
+  const drawer = document.getElementById("menu-drawer");
+  if (!toggle || !drawer) return;
 
-  let roleIndex = 0;
-  let charIndex = roles[0].length;
-  let isDeleting = true;
-
-  const tick = () => {
-    const currentRole = roles[roleIndex];
-
-    if (isDeleting) {
-      charIndex -= 1;
-      el.textContent = currentRole.slice(0, charIndex);
-
-      if (charIndex <= 0) {
-        isDeleting = false;
-        roleIndex = (roleIndex + 1) % roles.length;
-        setTimeout(tick, 320);
-        return;
-      }
-      setTimeout(tick, ANIMATION_CONFIG.deleteSpeedMs);
-    } else {
-      charIndex += 1;
-      el.textContent = currentRole.slice(0, charIndex);
-
-      if (charIndex >= currentRole.length) {
-        isDeleting = true;
-        setTimeout(tick, ANIMATION_CONFIG.rolePauseMs);
-        return;
-      }
-      setTimeout(tick, ANIMATION_CONFIG.typeSpeedMs);
-    }
+  const setOpen = (open) => {
+    drawer.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (toggleText) toggleText.textContent = open ? "CLOSE" : "MENU";
   };
 
-  setTimeout(tick, ANIMATION_CONFIG.preloaderMinMs + ANIMATION_CONFIG.rolePauseMs);
-}
-
-/* ==========================================================================
-   3. CRED-STYLE WORD-BY-WORD SCROLL ILLUMINATION
-   ========================================================================== */
-let wordSpans = [];
-
-function initWordIllumination() {
-  const container = document.getElementById("word-illuminate");
-  if (!container || PREFERS_REDUCED_MOTION) return;
-
-  const words = container.textContent.trim().split(/\s+/);
-  container.textContent = "";
-
-  words.forEach((word, index) => {
-    const span = document.createElement("span");
-    span.className = "word";
-    span.textContent = word;
-    container.appendChild(span);
-    if (index < words.length - 1) {
-      container.appendChild(document.createTextNode(" "));
-    }
-    wordSpans.push(span);
+  toggle.addEventListener("click", () => {
+    setOpen(!drawer.classList.contains("is-open"));
   });
-}
 
-function updateWordIllumination() {
-  const container = document.getElementById("word-illuminate");
-  if (!container || !wordSpans.length || PREFERS_REDUCED_MOTION) return;
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setOpen(false));
+  });
 
-  const rect = container.getBoundingClientRect();
-  const startY = window.innerHeight * 0.88;
-  const endY = window.innerHeight * 0.25;
-  const progress = Math.min(1, Math.max(0, (startY - rect.top) / (startY - endY)));
-  const litCount = Math.round(progress * wordSpans.length);
-
-  wordSpans.forEach((span, idx) => {
-    span.classList.toggle("is-lit", idx < litCount);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
   });
 }
 
 /* ==========================================================================
-   4. CUSTOM CURSOR + GLOBAL AMBIENT SPOTLIGHT
+   3. DIFFERENCE-BLEND CUSTOM CURSOR ("OPEN")
    ========================================================================== */
-function initCustomCursorAndSpotlight() {
-  const dot = document.getElementById("cursor-dot");
-  const ring = document.getElementById("cursor-ring");
-  const spotlight = document.getElementById("page-spotlight");
-  if (!dot || !ring) return;
+function initCustomCursor() {
+  const badge = document.getElementById("cursor-badge");
+  const label = document.getElementById("cursor-label");
+  if (!badge || !label) return;
 
   document.body.classList.add("has-custom-cursor");
 
-  let mouseX = -100;
-  let mouseY = -100;
-  let ringX = -100;
-  let ringY = -100;
+  let targetX = -100;
+  let targetY = -100;
+  let curX = -100;
+  let curY = -100;
   let visible = false;
 
-  const interactiveSelector = "a, button, input, textarea, [data-tilt], .tag";
-
   document.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-
-    if (spotlight) {
-      spotlight.style.setProperty("--spot-x", `${mouseX}px`);
-      spotlight.style.setProperty("--spot-y", `${mouseY}px`);
-    }
+    targetX = e.clientX;
+    targetY = e.clientY;
 
     if (!visible) {
       visible = true;
-      ringX = mouseX;
-      ringY = mouseY;
-      dot.classList.add("is-visible");
-      ring.classList.add("is-visible");
-      if (spotlight) spotlight.classList.add("is-active");
+      curX = targetX;
+      curY = targetY;
+      badge.classList.add("is-visible");
     }
 
-    const hovered = e.target.closest(interactiveSelector);
-    ring.classList.toggle("is-hovering", Boolean(hovered));
+    const openTarget = e.target.closest("[data-cursor]");
+    if (openTarget) {
+      badge.classList.add("is-open");
+      badge.classList.remove("is-pointer");
+      label.textContent = openTarget.getAttribute("data-cursor") || "OPEN";
+    } else if (e.target.closest("a, button, input, textarea, .discipline-row")) {
+      badge.classList.remove("is-open");
+      badge.classList.add("is-pointer");
+      label.textContent = "";
+    } else {
+      badge.classList.remove("is-open", "is-pointer");
+      label.textContent = "";
+    }
   });
 
   document.addEventListener("mouseleave", () => {
     visible = false;
-    dot.classList.remove("is-visible");
-    ring.classList.remove("is-visible");
-    if (spotlight) spotlight.classList.remove("is-active");
+    badge.classList.remove("is-visible");
   });
 
-  const renderRing = () => {
-    ringX += (mouseX - ringX) * ANIMATION_CONFIG.cursorLerp;
-    ringY += (mouseY - ringY) * ANIMATION_CONFIG.cursorLerp;
-    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-    requestAnimationFrame(renderRing);
+  const loop = () => {
+    curX += (targetX - curX) * MOTION_CONFIG.cursorLerp;
+    curY += (targetY - curY) * MOTION_CONFIG.cursorLerp;
+    badge.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+    requestAnimationFrame(loop);
   };
-
-  requestAnimationFrame(renderRing);
+  requestAnimationFrame(loop);
 }
 
 /* ==========================================================================
-   5. MAGNETIC BUTTONS
+   4. PERSISTENT 3D REFRACTIVE CRYSTAL COMPANION (Pure-JS 3D Facet Engine)
    ========================================================================== */
-function initMagneticButtons() {
-  const buttons = document.querySelectorAll("[data-magnetic]");
-  if (!buttons.length) return;
-
-  buttons.forEach((btn) => {
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      const offsetX = (e.clientX - rect.left - rect.width / 2) * ANIMATION_CONFIG.magneticStrength;
-      const offsetY = (e.clientY - rect.top - rect.height / 2) * ANIMATION_CONFIG.magneticStrength;
-      btn.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0)`;
-    });
-
-    btn.addEventListener("mouseleave", () => {
-      btn.style.transform = "";
-    });
-  });
-}
-
-/* ==========================================================================
-   6. HERO 3D STAGE PARALLAX (Multi-Layer Depth Separation)
-   ========================================================================== */
-function initHeroStageParallax() {
-  const hero = document.getElementById("hero");
-  const grid = document.querySelector("#hero-stage .hero-grid");
-  if (!hero || !grid) return;
-
-  hero.addEventListener("mousemove", (e) => {
-    const rect = hero.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-
-    const rotY = nx * ANIMATION_CONFIG.heroStageTiltDeg * 2;
-    const rotX = -ny * ANIMATION_CONFIG.heroStageTiltDeg * 2;
-    grid.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-  });
-
-  hero.addEventListener("mouseleave", () => {
-    grid.style.transform = "rotateX(0deg) rotateY(0deg)";
-  });
-}
-
-/* ==========================================================================
-   7. 3D CARD TILT + HOLOGRAPHIC FOIL ANGLE + GLARE
-   ========================================================================== */
-function initCardTilt() {
-  const cards = document.querySelectorAll("[data-tilt]");
-  if (!cards.length) return;
-
-  cards.forEach((card) => {
-    card.addEventListener("mouseenter", () => {
-      card.classList.add("is-tilting");
-    });
-
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-
-      const rotateY = (px - 0.5) * (ANIMATION_CONFIG.tiltMaxDeg * 2);
-      const rotateX = (0.5 - py) * (ANIMATION_CONFIG.tiltMaxDeg * 2);
-      const angleDeg = Math.atan2(py - 0.5, px - 0.5) * (180 / Math.PI) + 90;
-
-      card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px)`;
-      card.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty("--pointer-angle", `${angleDeg.toFixed(1)}deg`);
-    });
-
-    card.addEventListener("mouseleave", () => {
-      card.classList.remove("is-tilting");
-      card.style.transform = "";
-    });
-  });
-}
-
-/* ==========================================================================
-   8. PURE-VANILLA 3D CANVAS ENGINE (Icosahedron + Gyro Rings + 3D Starfield)
-   ========================================================================== */
-function init3DHeroEngine() {
-  const canvas = document.getElementById("hero-canvas");
-  const heroSection = document.getElementById("hero");
-  if (!canvas || !heroSection) return;
-
+function init3DCrystalCompanion() {
+  const canvas = document.getElementById("crystal-canvas");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const cfg = ANIMATION_CONFIG.canvas3D;
+  const cfg = MOTION_CONFIG.crystal;
   let width = 0;
   let height = 0;
-  let isHeroVisible = true;
-  let rafId = null;
-
-  // Build unit icosahedron vertices & 30 edges
-  const phi = (1 + Math.sqrt(5)) / 2;
-  const rawVerts = [
-    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
-  ];
-
-  const icosaVerts = rawVerts.map(([x, y, z]) => {
-    const len = Math.hypot(x, y, z);
-    return { x: x / len, y: y / len, z: z / len };
-  });
-
-  const icosaEdges = [];
-  for (let i = 0; i < icosaVerts.length; i += 1) {
-    for (let j = i + 1; j < icosaVerts.length; j += 1) {
-      const d = Math.hypot(
-        icosaVerts[i].x - icosaVerts[j].x,
-        icosaVerts[i].y - icosaVerts[j].y,
-        icosaVerts[i].z - icosaVerts[j].z
-      );
-      if (d < 1.15) {
-        icosaEdges.push([i, j]);
-      }
-    }
-  }
-
-  // Orbiting gyroscope ring points
-  const ringSegments = 36;
-  const ringA = Array.from({ length: ringSegments }, (_, i) => {
-    const a = (i / ringSegments) * Math.PI * 2;
-    return { x: Math.cos(a), y: Math.sin(a) * 0.35, z: Math.sin(a) };
-  });
-  const ringB = Array.from({ length: ringSegments }, (_, i) => {
-    const a = (i / ringSegments) * Math.PI * 2;
-    return { x: Math.cos(a) * 0.85, y: Math.sin(a), z: Math.sin(a) * 0.45 };
-  });
-
-  // 3D Starfield nodes
-  let stars = [];
-  const createStars = () => {
-    stars = Array.from({ length: cfg.starCount }, () => ({
-      x: (Math.random() - 0.5) * width * 1.1,
-      y: (Math.random() - 0.5) * height * 1.1,
-      z: (Math.random() - 0.5) * 420,
-      r: Math.random() * 1.6 + 0.7,
-    }));
-  };
 
   const resize = () => {
-    width = heroSection.clientWidth;
-    height = heroSection.clientHeight;
+    width = window.innerWidth;
+    height = window.innerHeight;
     canvas.width = width;
     canvas.height = height;
-    createStars();
   };
+  resize();
+  window.addEventListener("resize", resize);
 
-  let angleX = 0.25;
-  let angleY = 0;
-  let mouseNormX = 0;
-  let mouseNormY = 0;
+  // Elongated hexagonal bipyramid crystal vertices (10 verts)
+  const sides = 6;
+  const ringR = 0.72;
+  const midY = 0.28;
+  const tipY = 1.25;
+  const verts = [
+    { x: 0, y: -tipY, z: 0 }, // 0: top tip
+    { x: 0, y: tipY, z: 0 },  // 1: bottom tip
+  ];
+
+  for (let i = 0; i < sides; i += 1) {
+    const a = (i / sides) * Math.PI * 2;
+    verts.push({ x: Math.cos(a) * ringR, y: -midY, z: Math.sin(a) * ringR });
+  }
+  for (let i = 0; i < sides; i += 1) {
+    const a = ((i + 0.5) / sides) * Math.PI * 2;
+    verts.push({ x: Math.cos(a) * (ringR * 0.92), y: midY, z: Math.sin(a) * (ringR * 0.92) });
+  }
+
+  // Triangular faces connecting top, upper ring, lower ring, bottom
+  const faces = [];
+  for (let i = 0; i < sides; i += 1) {
+    const next = (i + 1) % sides;
+    const u0 = 2 + i;
+    const u1 = 2 + next;
+    const l0 = 2 + sides + i;
+    const l1 = 2 + sides + next;
+    faces.push([0, u1, u0]);     // top cap
+    faces.push([u0, u1, l0]);    // upper belt
+    faces.push([u1, l1, l0]);    // lower belt
+    faces.push([1, l0, l1]);     // bottom cap
+  }
+
+  // Floating 3D crystal shards
+  const shards = Array.from({ length: cfg.shardCount }, (_, idx) => ({
+    angle: (idx / cfg.shardCount) * Math.PI * 2,
+    orbitR: 1.55 + (idx % 3) * 0.32,
+    yOff: ((idx % 2 === 0 ? 1 : -1) * (0.35 + (idx % 3) * 0.25)),
+    size: 10 + (idx % 3) * 5,
+    speed: 0.4 + (idx % 3) * 0.18,
+  }));
+
+  let mouseX = 0;
+  let mouseY = 0;
   let smoothMouseX = 0;
   let smoothMouseY = 0;
 
-  heroSection.addEventListener("mousemove", (e) => {
-    const rect = heroSection.getBoundingClientRect();
-    mouseNormX = (e.clientX - rect.left) / rect.width - 0.5;
-    mouseNormY = (e.clientY - rect.top) / rect.height - 0.5;
+  window.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX / Math.max(1, width) - 0.5;
+    mouseY = e.clientY / Math.max(1, height) - 0.5;
   });
 
-  const rotate3D = (pt, ax, ay) => {
-    // Rotate Y
+  // Target layout states per section
+  let curPosX = 0.5;
+  let curPosY = 0.44;
+  let curScale = 1.0;
+  let curAlpha = 0.95;
+
+  const getZoneTarget = () => {
+    const scrollY = window.scrollY;
+    const centerProbe = scrollY + height * 0.45;
+    const zones = document.querySelectorAll("[data-crystal-zone]");
+    let activeZone = "hero";
+
+    zones.forEach((el) => {
+      const top = el.offsetTop;
+      const bottom = top + el.offsetHeight;
+      if (centerProbe >= top && centerProbe <= bottom) {
+        activeZone = el.getAttribute("data-crystal-zone") || "hero";
+      }
+    });
+
+    if (width < 768) {
+      if (activeZone === "hero") return { x: 0.5, y: 0.42, scale: 0.72, alpha: 0.85 };
+      if (activeZone === "dream" || activeZone === "awards") return { x: 0.5, y: 0.45, scale: 0.75, alpha: 0.42 };
+      return { x: 0.85, y: 0.25, scale: 0.42, alpha: 0.25 };
+    }
+
+    switch (activeZone) {
+      case "hero":
+        return { x: 0.5, y: 0.44, scale: 1.0, alpha: 0.96 };
+      case "about":
+        return { x: 0.82, y: 0.48, scale: 0.68, alpha: 0.75 };
+      case "disciplines":
+        return { x: 0.86, y: 0.52, scale: 0.52, alpha: 0.48 };
+      case "works":
+        return { x: 0.88, y: 0.8, scale: 0.48, alpha: 0.55 };
+      case "dream":
+        return { x: 0.78, y: 0.46, scale: 0.96, alpha: 0.92 };
+      case "awards":
+        return { x: 0.5, y: 0.36, scale: 1.06, alpha: 0.42 };
+      case "contact":
+        return { x: 0.84, y: 0.34, scale: 0.62, alpha: 0.68 };
+      default:
+        return { x: 0.5, y: 0.44, scale: 0.8, alpha: 0.7 };
+    }
+  };
+
+  let rotX = 0.25;
+  let rotY = 0;
+
+  const rotatePt = (p, ax, ay) => {
     const cosY = Math.cos(ay);
     const sinY = Math.sin(ay);
-    const x1 = pt.x * cosY - pt.z * sinY;
-    const z1 = pt.x * sinY + pt.z * cosY;
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
 
-    // Rotate X
     const cosX = Math.cos(ax);
     const sinX = Math.sin(ax);
-    const y2 = pt.y * cosX - z1 * sinX;
-    const z2 = pt.y * sinX + z1 * cosX;
-
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
     return { x: x1, y: y2, z: z2 };
   };
 
-  const project = (pt, centerX, centerY) => {
-    const scale = cfg.fov / (cfg.fov + pt.z);
-    return {
-      x: centerX + pt.x * scale,
-      y: centerY + pt.y * scale,
-      z: pt.z,
-      scale,
-    };
-  };
-
-  const getColors = () => {
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    return isLight
-      ? { primary: "91, 70, 246", secondary: "13, 13, 13" }
-      : { primary: "243, 210, 138", secondary: "6, 194, 112" };
-  };
-
   const render = () => {
-    if (!isHeroVisible) {
-      rafId = null;
-      return;
-    }
-
     ctx.clearRect(0, 0, width, height);
 
-    smoothMouseX += (mouseNormX - smoothMouseX) * 0.06;
-    smoothMouseY += (mouseNormY - smoothMouseY) * 0.06;
+    const target = getZoneTarget();
+    curPosX += (target.x - curPosX) * 0.06;
+    curPosY += (target.y - curPosY) * 0.06;
+    curScale += (target.scale - curScale) * 0.06;
+    curAlpha += (target.alpha - curAlpha) * 0.06;
 
-    angleY += cfg.baseSpeedY;
-    angleX += cfg.baseSpeedX;
+    smoothMouseX += (mouseX - smoothMouseX) * 0.07;
+    smoothMouseY += (mouseY - smoothMouseY) * 0.07;
 
-    const totalRotY = angleY + smoothMouseX * cfg.mouseInfluence;
-    const totalRotX = angleX - smoothMouseY * cfg.mouseInfluence;
+    rotY += cfg.rotSpeedY;
+    rotX += cfg.rotSpeedX;
 
-    const centerX = width * 0.72;
-    const centerY = height * 0.5;
-    const palette = getColors();
+    const totalRotY = rotY + smoothMouseX * cfg.mouseSteer;
+    const totalRotX = rotX - smoothMouseY * cfg.mouseSteer;
 
-    // 1. Draw 3D Starfield
-    for (let i = 0; i < stars.length; i += 1) {
-      const s = stars[i];
-      const rotated = rotate3D(s, smoothMouseY * 0.25, angleY * 0.35 + smoothMouseX * 0.25);
-      const p = project(rotated, width * 0.5, height * 0.5);
-      if (p.scale > 0.2) {
-        const alpha = Math.min(0.55, Math.max(0.08, p.scale * 0.36));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, s.r * p.scale, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${palette.primary}, ${alpha.toFixed(3)})`;
-        ctx.fill();
-      }
-    }
+    const cx = width * curPosX;
+    const cy = height * curPosY;
+    const radius = cfg.baseSize * curScale;
+    const isDark = document.body.classList.contains("is-dark-atmosphere") ||
+      document.documentElement.getAttribute("data-mode") === "dream";
 
-    // 2. Draw Orbiting 3D Gyroscope Rings
-    const drawRing = (ringPoints, radius, rotOffset, rgb) => {
-      const projectedRing = ringPoints.map((pt) => {
-        const scaled = { x: pt.x * radius, y: pt.y * radius, z: pt.z * radius };
-        const rotated = rotate3D(scaled, totalRotX + rotOffset, totalRotY - rotOffset);
-        return project(rotated, centerX, centerY);
-      });
-
-      for (let i = 0; i < projectedRing.length; i += 1) {
-        const a = projectedRing[i];
-        const b = projectedRing[(i + 1) % projectedRing.length];
-        const depthAlpha = Math.min(0.42, Math.max(0.06, (1 - (a.z + radius) / (radius * 2.4)) * 0.42));
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(${rgb}, ${depthAlpha.toFixed(3)})`;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-      }
-    };
-
-    drawRing(ringA, cfg.ringRadius, 0.35, palette.secondary);
-    drawRing(ringB, cfg.ringRadius * 0.88, -0.5, palette.primary);
-
-    // 3. Draw 3D Polyhedron (Icosahedron Wireframe + Depth-Sorted Glowing Nodes)
-    const projVerts = icosaVerts.map((v) => {
-      const scaled = { x: v.x * cfg.polyRadius, y: v.y * cfg.polyRadius, z: v.z * cfg.polyRadius };
-      const rotated = rotate3D(scaled, totalRotX, totalRotY);
-      return project(rotated, centerX, centerY);
+    // Transform vertices
+    const tVerts = verts.map((v) => {
+      const scaled = { x: v.x * radius, y: v.y * radius, z: v.z * radius };
+      return rotatePt(scaled, totalRotX, totalRotY);
     });
 
-    for (let i = 0; i < icosaEdges.length; i += 1) {
-      const [idxA, idxB] = icosaEdges[i];
-      const a = projVerts[idxA];
-      const b = projVerts[idxB];
-      const avgZ = (a.z + b.z) * 0.5;
-      const depthAlpha = Math.min(0.58, Math.max(0.1, (1 - (avgZ + cfg.polyRadius) / (cfg.polyRadius * 2.3)) * 0.58));
+    const pVerts = tVerts.map((v) => {
+      const scale = cfg.fov / (cfg.fov + v.z);
+      return { x: cx + v.x * scale, y: cy + v.y * scale, z: v.z, scale };
+    });
+
+    // Sort faces back-to-front by average Z
+    const light = { x: 0.45, y: -0.65, z: -0.6 };
+    const sortedFaces = faces
+      .map((f) => {
+        const a = tVerts[f[0]];
+        const b = tVerts[f[1]];
+        const c = tVerts[f[2]];
+        const avgZ = (a.z + b.z + c.z) / 3;
+
+        // Compute face normal for iridescent lighting
+        const ux = b.x - a.x;
+        const uy = b.y - a.y;
+        const uz = b.z - a.z;
+        const vx = c.x - a.x;
+        const vy = c.y - a.y;
+        const vz = c.z - a.z;
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        const dot = (nx / nLen) * light.x + (ny / nLen) * light.y + (nz / nLen) * light.z;
+
+        return { f, avgZ, dot };
+      })
+      .sort((m, n) => n.avgZ - m.avgZ);
+
+    ctx.save();
+    ctx.globalAlpha = curAlpha;
+
+    // Draw crystal faces with iridescent glass / obsidian shading
+    sortedFaces.forEach(({ f, dot }, idx) => {
+      const p0 = pVerts[f[0]];
+      const p1 = pVerts[f[1]];
+      const p2 = pVerts[f[2]];
+
+      const intensity = Math.max(0, Math.min(1, (dot + 1) * 0.5));
 
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(${palette.primary}, ${depthAlpha.toFixed(3)})`;
-      ctx.lineWidth = avgZ < 0 ? 1.5 : 0.9;
-      ctx.stroke();
-    }
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.closePath();
 
-    for (let i = 0; i < projVerts.length; i += 1) {
-      const v = projVerts[i];
-      const nodeAlpha = Math.min(0.9, Math.max(0.18, v.scale * 0.7));
-      ctx.beginPath();
-      ctx.arc(v.x, v.y, 2.8 * v.scale, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${i % 2 === 0 ? palette.primary : palette.secondary}, ${nodeAlpha.toFixed(3)})`;
+      if (isDark) {
+        // Dark obsidian & glowing violet/cyan crystal facets
+        const r = Math.round(35 + intensity * 120);
+        const g = Math.round(28 + intensity * 95);
+        const b = Math.round(70 + intensity * 185);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.24 + intensity * 0.34).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(180, 165, 255, ${(0.28 + intensity * 0.45).toFixed(2)})`;
+      } else {
+        // Wake mode translucent ice/pearl crystal with cyan & lavender specular highlights
+        const shift = (idx % 3) * 14;
+        const r = Math.round(185 + intensity * 60 - shift * 0.5);
+        const g = Math.round(210 + intensity * 40);
+        const b = Math.round(235 + intensity * 20);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.18 + intensity * 0.28).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.42 + intensity * 0.45).toFixed(2)})`;
+      }
+
+      ctx.lineWidth = 1;
       ctx.fill();
-    }
+      ctx.stroke();
+    });
 
-    rafId = requestAnimationFrame(render);
+    // Orbiting 3D mini crystal shards
+    shards.forEach((s, i) => {
+      const a = s.angle + rotY * s.speed;
+      const pos3D = rotatePt(
+        {
+          x: Math.cos(a) * radius * s.orbitR,
+          y: s.yOff * radius,
+          z: Math.sin(a) * radius * s.orbitR,
+        },
+        totalRotX * 0.4,
+        0
+      );
+      const scale = cfg.fov / (cfg.fov + pos3D.z);
+      const sx = cx + pos3D.x * scale;
+      const sy = cy + pos3D.y * scale;
+      const sz = s.size * curScale * scale;
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sz);
+      ctx.lineTo(sx + sz * 0.6, sy);
+      ctx.lineTo(sx, sy + sz);
+      ctx.lineTo(sx - sz * 0.6, sy);
+      ctx.closePath();
+
+      ctx.fillStyle = isDark
+        ? `rgba(155, 123, 255, ${i % 2 === 0 ? 0.5 : 0.3})`
+        : `rgba(124, 232, 255, ${i % 2 === 0 ? 0.45 : 0.28})`;
+      ctx.strokeStyle = isDark ? "rgba(243, 241, 236, 0.5)" : "rgba(20, 20, 22, 0.22)";
+      ctx.lineWidth = 0.8;
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    ctx.restore();
+    requestAnimationFrame(render);
   };
 
-  resize();
-  render();
-
-  window.addEventListener("resize", resize);
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isHeroVisible = entries[0].isIntersecting;
-        if (isHeroVisible && !rafId) {
-          render();
-        }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(heroSection);
-  }
+  requestAnimationFrame(render);
 }
 
 /* ==========================================================================
-   9. SCROLL EFFECTS (Progress Bar, Parallax, Timeline, Word Illumination)
+   5. SCROLL ORCHESTRATION (Progress, Dark Atmosphere, Disciplines Focus, Horizontal Works)
    ========================================================================== */
-function initScrollEffects() {
+function initScrollOrchestration() {
   const progressBar = document.getElementById("scroll-progress");
-  const timeline = document.getElementById("experience-timeline");
-  const timelineProgress = document.getElementById("timeline-progress");
-  const parallaxEls = document.querySelectorAll("[data-parallax]:not([data-tilt])");
+  const dreamSection = document.getElementById("dream-section");
+  const awardsSection = document.getElementById("awards");
+  const disciplineRows = Array.from(document.querySelectorAll(".discipline-row"));
+
+  const worksSection = document.getElementById("works");
+  const worksTrack = document.getElementById("works-track");
+  const worksCounter = document.getElementById("works-counter");
 
   let ticking = false;
 
   const update = () => {
     ticking = false;
     const scrollY = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const winH = window.innerHeight;
+    const docH = document.documentElement.scrollHeight - winH;
 
-    if (progressBar && docHeight > 0) {
-      const ratio = Math.min(1, Math.max(0, scrollY / docHeight));
-      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    // 1. Top Scroll Progress Bar
+    if (progressBar && docH > 0) {
+      progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / docH)).toFixed(4)})`;
     }
 
-    if (PREFERS_REDUCED_MOTION) return;
+    // 2. Dark Atmosphere Zone (Sections 04 & 05)
+    if (dreamSection && awardsSection) {
+      const probe = scrollY + winH * 0.48;
+      const darkStart = dreamSection.offsetTop;
+      const darkEnd = awardsSection.offsetTop + awardsSection.offsetHeight;
+      const inDark = probe >= darkStart && probe <= darkEnd;
+      document.body.classList.toggle("is-dark-atmosphere", inDark);
+    }
 
-    if (window.innerWidth > 720) {
-      parallaxEls.forEach((el) => {
-        const speed = parseFloat(el.dataset.parallax || "0");
-        if (scrollY < window.innerHeight * 1.2) {
-          el.style.transform = `translate3d(0, ${(scrollY * speed).toFixed(1)}px, 0)`;
+    // 3. (02) Disciplines Scroll-Linked Center Focus
+    if (disciplineRows.length) {
+      const center = winH * 0.5;
+      let closestRow = null;
+      let closestDist = Infinity;
+
+      disciplineRows.forEach((row) => {
+        const rect = row.getBoundingClientRect();
+        const rowCenter = rect.top + rect.height * 0.5;
+        const dist = Math.abs(rowCenter - center);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestRow = row;
         }
       });
+
+      if (closestRow && closestDist < winH * 0.45) {
+        disciplineRows.forEach((row) => row.classList.toggle("is-focused", row === closestRow));
+      }
     }
 
-    if (timeline && timelineProgress) {
-      const rect = timeline.getBoundingClientRect();
-      const triggerY = window.innerHeight * 0.72;
-      const drawn = Math.min(1, Math.max(0, (triggerY - rect.top) / rect.height));
-      timelineProgress.style.transform = `scaleY(${drawn.toFixed(4)})`;
-    }
+    // 4. (03) Selected Works Sticky Horizontal Scroll Track (Desktop > 900px)
+    if (worksSection && worksTrack) {
+      const visibleCards = Array.from(worksTrack.querySelectorAll(".work-card:not(.is-hidden)"));
+      const total = visibleCards.length;
 
-    updateWordIllumination();
+      if (window.innerWidth > 900 && total > 0) {
+        const sectionTop = worksSection.offsetTop;
+        const scrollable = Math.max(1, worksSection.offsetHeight - winH);
+        const progress = Math.min(1, Math.max(0, (scrollY - sectionTop) / scrollable));
+
+        const viewport = worksTrack.parentElement;
+        const maxShift = Math.max(0, worksTrack.scrollWidth - (viewport ? viewport.clientWidth - 60 : window.innerWidth));
+        const shiftX = progress * maxShift;
+
+        worksTrack.style.transform = `translate3d(-${shiftX.toFixed(1)}px, 0, 0)`;
+
+        if (worksCounter) {
+          const activeIdx = Math.min(total, Math.max(1, Math.round(progress * (total - 1)) + 1));
+          worksCounter.textContent = `${String(activeIdx).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        }
+      } else if (worksCounter && total > 0) {
+        worksTrack.style.transform = "";
+        worksCounter.textContent = `01 / ${String(total).padStart(2, "0")}`;
+      }
+    }
   };
 
   const onScroll = () => {
@@ -593,21 +519,190 @@ function initScrollEffects() {
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
+  window.__refreshScrollOrchestration = update;
   update();
 }
 
 /* ==========================================================================
-   10. 3D SCROLL REVEAL WITH STAGGERED CHILDREN
+   6. DISCIPLINES CLICK / HOVER FOCUS
    ========================================================================== */
-function initScrollReveal() {
-  document.querySelectorAll("[data-stagger-group]").forEach((group) => {
-    const children = group.querySelectorAll(".reveal-child");
-    children.forEach((child, index) => {
-      child.style.setProperty("--stagger-delay", `${index * ANIMATION_CONFIG.staggerStepMs}ms`);
+function initDisciplineInteractions() {
+  const rows = document.querySelectorAll(".discipline-row");
+  rows.forEach((row) => {
+    row.addEventListener("mouseenter", () => {
+      rows.forEach((r) => r.classList.toggle("is-focused", r === row));
+    });
+    row.addEventListener("click", () => {
+      rows.forEach((r) => r.classList.toggle("is-focused", r === row));
+    });
+  });
+}
+
+/* ==========================================================================
+   7. SELECTED WORKS FILTER PILLS & PREV/NEXT BUTTONS
+   ========================================================================== */
+function initWorksControls() {
+  const pills = document.querySelectorAll(".filter-pill");
+  const cards = document.querySelectorAll(".work-card");
+  const worksSection = document.getElementById("works");
+  const prevBtn = document.getElementById("work-prev");
+  const nextBtn = document.getElementById("work-next");
+
+  pills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const filter = pill.dataset.filter;
+      pills.forEach((p) => p.classList.toggle("active", p === pill));
+
+      cards.forEach((card) => {
+        const show = filter === "all" || card.dataset.category === filter;
+        card.classList.toggle("is-hidden", !show);
+      });
+
+      if (window.__refreshScrollOrchestration) {
+        window.__refreshScrollOrchestration();
+      }
     });
   });
 
-  const targets = document.querySelectorAll(".reveal, .reveal-child, .reveal-3d, .reveal-3d-swing");
+  const stepProject = (dir) => {
+    if (!worksSection) return;
+    const visible = Array.from(document.querySelectorAll(".work-card:not(.is-hidden)"));
+    if (visible.length <= 1) return;
+
+    const winH = window.innerHeight;
+    const sectionTop = worksSection.offsetTop;
+    const scrollable = Math.max(1, worksSection.offsetHeight - winH);
+    const curProgress = Math.min(1, Math.max(0, (window.scrollY - sectionTop) / scrollable));
+    const curIndex = Math.round(curProgress * (visible.length - 1));
+    const nextIndex = Math.min(visible.length - 1, Math.max(0, curIndex + dir));
+    const targetY = sectionTop + (nextIndex / (visible.length - 1)) * scrollable;
+
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  if (prevBtn) prevBtn.addEventListener("click", () => stepProject(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => stepProject(1));
+}
+
+/* ==========================================================================
+   8. WAKE | DREAM MODE SWITCH & 3D DREAM ARCHIVE MODAL
+   ========================================================================== */
+function initWakeDreamSystem() {
+  const switchBtn = document.getElementById("wake-dream-switch");
+  const wakeLabel = switchBtn ? switchBtn.querySelector(".mode-wake") : null;
+  const dreamLabel = switchBtn ? switchBtn.querySelector(".mode-dream") : null;
+
+  const modal = document.getElementById("dream-modal");
+  const closeBtn = document.getElementById("dream-close-btn");
+  const triggers = [
+    document.getElementById("hero-dream-trigger"),
+    document.getElementById("open-dream-archive"),
+    document.getElementById("contact-dream-btn"),
+  ].filter(Boolean);
+
+  const setMode = (mode) => {
+    document.documentElement.setAttribute("data-mode", mode);
+    if (switchBtn) switchBtn.setAttribute("aria-pressed", String(mode === "dream"));
+    if (wakeLabel) wakeLabel.classList.toggle("is-active", mode === "wake");
+    if (dreamLabel) dreamLabel.classList.toggle("is-active", mode === "dream");
+  };
+
+  let dreamCanvasCleanup = null;
+
+  const openModal = () => {
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    setMode("dream");
+    if (!PREFERS_REDUCED_MOTION) {
+      dreamCanvasCleanup = startDreamStarfield();
+    }
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (dreamCanvasCleanup) {
+      dreamCanvasCleanup();
+      dreamCanvasCleanup = null;
+    }
+  };
+
+  if (switchBtn) {
+    switchBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-mode") || "wake";
+      const next = current === "wake" ? "dream" : "wake";
+      setMode(next);
+    });
+  }
+
+  triggers.forEach((btn) => btn.addEventListener("click", openModal));
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hidden) {
+      closeModal();
+    }
+  });
+}
+
+function startDreamStarfield() {
+  const canvas = document.getElementById("dream-bg-canvas");
+  if (!canvas) return null;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  let active = true;
+  let rafId = null;
+  let w = 0;
+  let h = 0;
+
+  const stars = Array.from({ length: 70 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.5 + 0.4,
+    speed: Math.random() * 0.0005 + 0.0002,
+  }));
+
+  const resize = () => {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w;
+    canvas.height = h;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const draw = () => {
+    if (!active) return;
+    ctx.clearRect(0, 0, w, h);
+
+    stars.forEach((s, idx) => {
+      s.y -= s.speed;
+      if (s.y < 0) s.y = 1;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = idx % 4 === 0 ? "rgba(155, 123, 255, 0.7)" : "rgba(243, 241, 236, 0.55)";
+      ctx.fill();
+    });
+
+    rafId = requestAnimationFrame(draw);
+  };
+  rafId = requestAnimationFrame(draw);
+
+  return () => {
+    active = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resize);
+  };
+}
+
+/* ==========================================================================
+   9. SCROLL REVEALS, COUNTERS, COPY EMAIL & CONTACT FORM
+   ========================================================================== */
+function initScrollReveals() {
+  const targets = document.querySelectorAll(".reveal, .reveal-blur");
   if (!targets.length) return;
 
   if (PREFERS_REDUCED_MOTION || !("IntersectionObserver" in window)) {
@@ -624,38 +719,29 @@ function initScrollReveal() {
         }
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
   );
 
   targets.forEach((el) => observer.observe(el));
 }
 
-/* ==========================================================================
-   11. ANIMATED NUMBER COUNTERS (Real Resume Stats Only)
-   ========================================================================== */
 function initCounters() {
   const counters = document.querySelectorAll("[data-count]");
   if (!counters.length || PREFERS_REDUCED_MOTION || !("IntersectionObserver" in window)) return;
 
-  const animateCounter = (el) => {
+  const animate = (el) => {
     const target = parseFloat(el.dataset.count || "0");
     const decimals = parseInt(el.dataset.decimals || "0", 10);
     const suffix = el.dataset.suffix || "";
-    const duration = ANIMATION_CONFIG.counterDurationMs;
+    const duration = MOTION_CONFIG.counterDurationMs;
     const start = performance.now();
 
     const step = (now) => {
-      const elapsed = now - start;
-      const progress = Math.min(1, elapsed / duration);
+      const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
-      const value = (target * eased).toFixed(decimals);
-      el.textContent = `${value}${suffix}`;
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.textContent = `${target.toFixed(decimals)}${suffix}`;
-      }
+      el.textContent = `${(target * eased).toFixed(decimals)}${suffix}`;
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = `${target.toFixed(decimals)}${suffix}`;
     };
 
     requestAnimationFrame(step);
@@ -665,7 +751,7 @@ function initCounters() {
     (entries, obs) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          animateCounter(entry.target);
+          animate(entry.target);
           obs.unobserve(entry.target);
         }
       });
@@ -676,155 +762,6 @@ function initCounters() {
   counters.forEach((el) => observer.observe(el));
 }
 
-/* ==========================================================================
-   12. ANIMATED SKILL RINGS & METER BARS
-   ========================================================================== */
-function initSkillMeters() {
-  const cards = document.querySelectorAll(".skill-card[data-skill-ratio]");
-  if (!cards.length) return;
-
-  const fillCard = (card) => {
-    const ratio = card.dataset.skillRatio || "0";
-    card.style.setProperty("--ring-ratio", ratio);
-    card.style.setProperty("--meter-ratio", ratio);
-  };
-
-  if (PREFERS_REDUCED_MOTION || !("IntersectionObserver" in window)) {
-    cards.forEach(fillCard);
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          fillCard(entry.target);
-          obs.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.25 }
-  );
-
-  cards.forEach((card) => observer.observe(card));
-}
-
-/* ==========================================================================
-   13. THEME TOGGLE (Smooth Transition, No Flash)
-   ========================================================================== */
-function initThemeToggle() {
-  const toggleBtn = document.getElementById("theme-toggle");
-  if (!toggleBtn) return;
-
-  const saveTheme = (theme) => {
-    try {
-      localStorage.setItem("portfolio-theme", theme);
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
-  };
-
-  toggleBtn.addEventListener("click", () => {
-    document.documentElement.classList.add("theme-transition");
-    const current = document.documentElement.getAttribute("data-theme") || "dark";
-    const next = current === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    saveTheme(next);
-
-    setTimeout(() => {
-      document.documentElement.classList.remove("theme-transition");
-    }, 450);
-  });
-}
-
-/* ==========================================================================
-   14. MOBILE HAMBURGER NAVIGATION
-   ========================================================================== */
-function initMobileNav() {
-  const hamburger = document.getElementById("hamburger");
-  const navMenu = document.getElementById("nav-menu");
-  const navLinks = document.querySelectorAll(".nav-link");
-
-  if (!hamburger || !navMenu) return;
-
-  const closeMenu = () => {
-    hamburger.classList.remove("is-open");
-    navMenu.classList.remove("is-open");
-    hamburger.setAttribute("aria-expanded", "false");
-  };
-
-  hamburger.addEventListener("click", () => {
-    const isOpen = navMenu.classList.toggle("is-open");
-    hamburger.classList.toggle("is-open", isOpen);
-    hamburger.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeMenu();
-    }
-  });
-}
-
-/* ==========================================================================
-   15. ACTIVE NAVIGATION HIGHLIGHTING ON SCROLL
-   ========================================================================== */
-function initActiveNavOnScroll() {
-  const sections = document.querySelectorAll("main section[id]");
-  const navLinks = document.querySelectorAll(".nav-link");
-  if (!sections.length || !navLinks.length || !("IntersectionObserver" in window)) return;
-
-  const setActive = (id) => {
-    navLinks.forEach((link) => {
-      link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
-    });
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActive(entry.target.id);
-        }
-      });
-    },
-    { rootMargin: "-35% 0px -55% 0px" }
-  );
-
-  sections.forEach((section) => observer.observe(section));
-}
-
-/* ==========================================================================
-   16. PROJECT CATEGORY FILTERS
-   ========================================================================== */
-function initProjectFilters() {
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const projectCards = document.querySelectorAll(".project-card");
-  if (!filterBtns.length || !projectCards.length) return;
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const filter = btn.dataset.filter;
-      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
-
-      projectCards.forEach((card) => {
-        const matches = filter === "all" || card.dataset.category === filter;
-        card.classList.toggle("is-hidden", !matches);
-        if (matches) {
-          card.classList.add("is-visible");
-        }
-      });
-    });
-  });
-}
-
-/* ==========================================================================
-   17. COPY EMAIL & CONTACT FORM
-   ========================================================================== */
 function initCopyEmail() {
   const copyBtn = document.getElementById("copy-email-btn");
   if (!copyBtn) return;
@@ -835,7 +772,7 @@ function initCopyEmail() {
 
     try {
       await navigator.clipboard.writeText(email);
-      copyBtn.textContent = "Copied!";
+      copyBtn.textContent = "COPIED";
     } catch {
       const tempInput = document.createElement("input");
       tempInput.value = email;
@@ -843,11 +780,11 @@ function initCopyEmail() {
       tempInput.select();
       document.execCommand("copy");
       document.body.removeChild(tempInput);
-      copyBtn.textContent = "Copied!";
+      copyBtn.textContent = "COPIED";
     }
 
     setTimeout(() => {
-      copyBtn.textContent = "Copy";
+      copyBtn.textContent = "COPY";
     }, 2000);
   });
 }
@@ -865,7 +802,7 @@ function initContactForm() {
     const message = document.getElementById("sender-message").value.trim();
 
     if (!name || !email || !message) {
-      statusEl.textContent = "Please fill in your name, email, and message.";
+      statusEl.textContent = "PLEASE FILL IN YOUR NAME, EMAIL, AND MESSAGE.";
       statusEl.classList.add("is-error");
       return;
     }
@@ -875,7 +812,7 @@ function initContactForm() {
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
     window.location.href = `mailto:mohitmbhatt22@gmail.com?subject=${subject}&body=${body}`;
 
-    statusEl.textContent = "Opening your email client with the message pre-filled.";
+    statusEl.textContent = "OPENING YOUR EMAIL CLIENT...";
     form.reset();
   });
 }
